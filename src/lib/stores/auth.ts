@@ -1,4 +1,5 @@
 import { createSignal } from "solid-js";
+import { db } from "../db";
 import { getApiKey, setApiKey, clearApiKey, validateApiKey } from "../auth/apikey";
 
 // === State ===
@@ -20,7 +21,8 @@ export async function initAuth(): Promise<void> {
   try {
     const key = await getApiKey();
     setApiKeySignal(key);
-    if (!key) {
+    const done = await db.settings.get("onboarding_done");
+    if (!key && !done) {
       setIsOnboardingFlow(true);
       setApiKeyDialogOpen(true);
     }
@@ -44,6 +46,7 @@ export function openApiKeyDialog(): void {
  * Closes the API key dialog without saving (skip).
  */
 export function closeApiKeyDialog(): void {
+  if (isOnboardingFlow()) void db.settings.put({ key: "onboarding_done", value: true });
   setApiKeyDialogOpen(false);
   setApiKeyError(null);
   setIsOnboardingFlow(false);
@@ -70,6 +73,7 @@ export async function submitApiKey(key: string): Promise<void> {
       return;
     }
     await setApiKey(trimmed);
+    await db.settings.put({ key: "onboarding_done", value: true });
     setApiKeySignal(trimmed);
     setIsOnboardingFlow(false);
     setApiKeyDialogOpen(false);

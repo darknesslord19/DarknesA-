@@ -301,6 +301,18 @@ function httpCodeToFriendlyMessage(code: number): string {
  *   and .status = numeric HTTP code. Both .status and JSON parsing handle it.
  * - Network or programmer errors: plain string messages, handled by the final branches.
  */
+/** Google'ın hata gövdesindeki asıl açıklama. */
+function googleDetail(msg: string): string {
+  const start = msg.indexOf("{");
+  if (start < 0) return "";
+  try {
+    const body = JSON.parse(msg.slice(start)) as { error?: { message?: string } };
+    return body.error?.message ? `\nGoogle: ${body.error.message}` : "";
+  } catch {
+    return "";
+  }
+}
+
 function friendlyApiError(err: unknown): string {
   if (err instanceof Error) {
     const msg = err.message;
@@ -308,7 +320,7 @@ function friendlyApiError(err: unknown): string {
     // ApiError carries the numeric code on .status regardless of message format.
     const apiStatus = (err as { status?: unknown }).status;
     if (typeof apiStatus === "number" && apiStatus >= 400) {
-      return httpCodeToFriendlyMessage(apiStatus);
+      return httpCodeToFriendlyMessage(apiStatus) + googleDetail(msg);
     }
 
     // Some SDK paths embed the numeric code directly in the message.

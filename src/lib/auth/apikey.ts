@@ -44,8 +44,8 @@ export async function validateApiKey(key: string): Promise<string | null> {
 
   try {
     const resp = await platformFetch(
-      `${GEMINI_BASE_URL}/v1beta/models?key=${encodeURIComponent(trimmed)}&pageSize=1`,
-      { method: "GET" },
+      `${GEMINI_BASE_URL}/v1beta/models?pageSize=1`,
+      { method: "GET", headers: { "x-goog-api-key": trimmed } },
     );
 
     if (resp.ok) return null;
@@ -58,7 +58,7 @@ export async function validateApiKey(key: string): Promise<string | null> {
       } catch {
         // ignore parse errors
       }
-      return message;
+      return `Google anahtarı reddetti (${resp.status}): ${message} — AI Studio'dan yeni bir anahtar ("AQ." ile başlar) oluşturup deneyin.`;
     }
 
     // Treat 5xx as transient so the user isn't blocked on server issues.

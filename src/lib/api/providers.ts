@@ -32,7 +32,7 @@ async function check(res: Response): Promise<Response> {
 
 /** Sağlayıcının model listesini getirir. */
 export async function fetchModels(p: Provider): Promise<string[]> {
-  const res = await check(await platformFetch(endpoint(p, "/models"), { method: "GET", headers: headers(p) }));
+  const res = await check(await platformFetch(endpoint(p, p.kind === "anthropic" ? "/models?limit=1000" : "/models"), { method: "GET", headers: headers(p) }));
   const body = (await res.json()) as { data?: { id: string }[] };
   return (body.data ?? []).map((m) => m.id);
 }

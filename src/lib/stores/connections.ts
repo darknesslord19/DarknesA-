@@ -77,6 +77,11 @@ export function resolveExternalModel(id: string): { provider: Provider; model: s
   return provider ? { provider: plain(provider), model: rest.join(":") } : null;
 }
 
+export function firstExternalModel(): string | null {
+  const p = providers.find((x) => x.models.length > 0);
+  return p ? externalModelId(p.id, p.models[0]) : null;
+}
+
 export function externalModelName(id: string): string {
   const r = resolveExternalModel(id);
   return r ? r.model : "Silinmiş model";

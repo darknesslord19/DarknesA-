@@ -1489,3 +1489,6 @@
 .snackbar-text {
   display: block;
 }
+
+.model-popup { max-height: 55vh; overflow-y: auto; }
+.chat-error { white-space: pre-line; }

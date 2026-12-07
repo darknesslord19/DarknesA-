@@ -1,8 +1,8 @@
 import { Show, onMount } from "solid-js";
-import { apiKeyDialogOpen, isOnboardingFlow, initAuth } from "./lib/stores/auth";
-import { loadConversations } from "./lib/stores/chat";
+import { apiKey, apiKeyDialogOpen, isOnboardingFlow, initAuth } from "./lib/stores/auth";
+import { loadConversations, setSelectedModel } from "./lib/stores/chat";
 import { loadCustomInstructions } from "./lib/stores/custom-instructions";
-import { loadConnections } from "./lib/stores/connections";
+import { loadConnections, firstExternalModel } from "./lib/stores/connections";
 import { initDB } from "./lib/db";
 import { isTauri, isMobile, platformOpenUrl } from "./lib/platform";
 import { createSignal } from "solid-js";
@@ -27,6 +27,8 @@ function App() {
     await loadConversations();
     await loadCustomInstructions();
     await loadConnections();
+    const external = firstExternalModel();
+    if (!apiKey() && external) setSelectedModel(external);
     setAppReady(true);
 
     // === Tauri-Specific: Native App Behavior ===

@@ -280,3 +280,9 @@
     transform: scale(1);
   }
 }
+
+/* İlk açılışta çok sayıda alan olduğu için kaydırılabilir olmalı. */
+.login-screen.onboarding { overflow-y: auto; align-items: flex-start; height: 100dvh; }
+.login-screen.onboarding .login-card { margin: auto; }
+.login-screen.onboarding .login-error { white-space: pre-line; }
+.onboarding-label { display: block; text-align: left; font-size: 13px; margin: 8px 0 4px; }
