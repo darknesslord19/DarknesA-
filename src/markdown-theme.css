@@ -539,3 +539,6 @@
     background: rgba(26, 107, 60, 0.2);
   }
 }
+
+.md-code-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 8px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.md-code-btn { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant); background: transparent; color: var(--md-sys-color-primary); cursor: pointer; }

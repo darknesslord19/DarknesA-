@@ -1492,3 +1492,12 @@
 
 .model-popup { max-height: 55vh; overflow-y: auto; }
 .chat-error { white-space: pre-line; }
+
+.attach-backdrop { position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, 0.35); display: flex; align-items: flex-end; justify-content: center; }
+.attach-sheet { width: 100%; max-width: 520px; padding: 8px 12px calc(20px + env(safe-area-inset-bottom)); border-radius: 32px 32px 0 0; background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); }
+.attach-handle { width: 36px; height: 5px; margin: 0 auto 8px; border-radius: 3px; background: var(--md-sys-color-outline-variant); }
+.attach-header { position: relative; display: flex; justify-content: center; align-items: center; min-height: 48px; margin-bottom: 12px; font-size: 18px; font-weight: 600; }
+.attach-close { position: absolute; left: 4px; background: none; border: none; color: inherit; padding: 8px; }
+.attach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.attach-tile { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 4px; border: none; border-radius: 18px; background: var(--md-sys-color-surface-container-lowest); color: inherit; font: inherit; }
+.attach-circle { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--md-sys-color-surface-container-highest); }

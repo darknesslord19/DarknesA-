@@ -62,8 +62,7 @@ import {
   clampThinkingLevelForModel,
 } from "../lib/stores/thinking";
 import { sidebarOpen, setSidebarOpen } from "../App";
-import { isTauri, isAndroid } from "../lib/platform";
-import type { AndroidFsUri } from "tauri-plugin-android-fs-api";
+import { saveToDownloads, saveCode } from "../lib/save";
 import "./ChatView.css";
 
 // === Greetings and Suggestions ===
@@ -411,6 +410,10 @@ export default function ChatView() {
               <span>{part.language || "Kod"}</span>
             </div>
             <pre class="exec-code-pre"><code>{part.code}</code></pre>
+            <div class="md-code-footer">
+              <button type="button" class="md-code-btn" onClick={() => copyCode(part.code)}>Kopyala</button>
+              <button type="button" class="md-code-btn" onClick={() => downloadCode(part.code, part.language)}>İndir</button>
+            </div>
           </div>
         );
 
@@ -478,90 +481,34 @@ export default function ChatView() {
     }, 4000);
   };
 
-  // Save a base64 inline image to Downloads.
-  //
-  // Android: uses MediaStore (tauri-plugin-android-fs) because scoped storage
-  // (API 29+) blocks direct writes. API 24-28 needs WRITE_EXTERNAL_STORAGE,
-  // requested by the plugin.
-  // Desktop: uses plugin-fs with BaseDirectory.Download.
-  // Browser: falls back to anchor[download].
-  //
-  // Outcomes are reported via snackbar; errors are not re-thrown because callers
-  // are fire-and-forget.
   const downloadInlineImage = async (mimeType: string, base64Data: string, label?: string): Promise<void> => {
     const ext = mimeType.split("/")[1]?.replace("jpeg", "jpg") ?? "png";
-    const uid = crypto.randomUUID();
-    const filename = label ? `${label}.${ext}` : `lumi-ai-image-${uid}.${ext}`;
+    const filename = label ? `${label}.${ext}` : `darknesai-${crypto.randomUUID()}.${ext}`;
     const bytes = Uint8Array.from(atob(base64Data), (c) => c.charCodeAt(0));
+    showSnackbar(await saveToDownloads(bytes, filename, mimeType));
+  };
 
-    if (isTauri() && isAndroid()) {
-      const {
-        AndroidFs,
-        AndroidPublicGeneralPurposeDir,
-        getAndroidApiLevel,
-      } = await import("tauri-plugin-android-fs-api");
+  const copyCode = (code: string) => {
+    navigator.clipboard.writeText(code).then(() => showSnackbar("Kopyalandı"));
+  };
+  const downloadCode = async (code: string, language: string) => showSnackbar(await saveCode(code, language));
 
-      // Request legacy storage permission on Android 7-9. No-op on API 29+.
-      const apiLevel = await getAndroidApiLevel();
-      if (apiLevel < 29) {
-        const alreadyGranted = await AndroidFs.checkPublicFilesPermission();
-        if (!alreadyGranted) {
-          const granted = await AndroidFs.requestPublicFilesPermission();
-          if (!granted) {
-            showSnackbar("Depolama izni reddedildi");
-            return;
-          }
-        }
-      }
+  // Markdown içindeki kod düğmeleri innerHTML ile geldiği için tıklamalar burada yakalanır.
+  const handleCodeButtons = (e: MouseEvent) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>(".md-code-btn");
+    const code = button?.closest(".md-code-block")?.querySelector("code")?.textContent;
+    if (!button || code == null) return;
+    if (button.dataset.action === "copy") copyCode(code);
+    else downloadCode(code, button.dataset.lang ?? "text");
+  };
 
-      // Write as pending so other apps don't see the partial file, then scan
-      // into MediaStore.
-      let uri: AndroidFsUri | undefined;
-      try {
-        uri = await AndroidFs.createNewPublicFile(
-          AndroidPublicGeneralPurposeDir.Download,
-          filename,
-          mimeType,
-          { isPending: true },
-        );
-        await AndroidFs.writeFile(uri, bytes);
-        await AndroidFs.setPublicFilePending(uri, false);
-        await AndroidFs.scanPublicFile(uri);
-      } catch (err) {
-        // Remove the pending file on error.
-        if (uri != null) {
-          await AndroidFs.removeFile(uri).catch(() => {});
-        }
-        showSnackbar(`${filename} kaydedilemedi`);
-        return;
-      }
-      showSnackbar(`${filename} İndirilenler klasörüne kaydedildi`);
-      return;
-    }
-
-    if (isTauri()) {
-      try {
-        const { writeFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
-        await writeFile(filename, bytes, { baseDir: BaseDirectory.Download });
-        showSnackbar(`${filename} İndirilenler klasörüne kaydedildi`);
-        return;
-      } catch (err) {
-        // Fall back to browser download on desktop.
-        console.error("Tauri fs write failed:", err);
-      }
-    }
-
-    const blob = new Blob([bytes], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.style.display = "none";
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(url);
-    showSnackbar(`${filename} indirildi`);
+  // "+" menüsü
+  const [attachMenuOpen, setAttachMenuOpen] = createSignal(false);
+  let cameraInputRef: HTMLInputElement | undefined;
+  let photoInputRef: HTMLInputElement | undefined;
+  const pick = (input: HTMLInputElement | undefined) => {
+    input?.click();
+    setAttachMenuOpen(false);
   };
 
   // Resubmit the message unchanged. Creates a new branch like edit+submit.
@@ -832,7 +779,7 @@ export default function ChatView() {
           <md-icon-button
             type="button"
             aria-label="Dosya ekle"
-            onClick={() => fileInputRef?.click()}
+            onClick={() => setAttachMenuOpen(true)}
             disabled={isViewingActiveStream()}
           >
             <md-icon>add</md-icon>
@@ -841,10 +788,35 @@ export default function ChatView() {
             ref={fileInputRef}
             type="file"
             multiple
-            accept="image/*,video/*,audio/*,application/pdf,text/*,.py,.js,.ts,.json,.csv,.md,.xml,.html,.rtf,.epub"
             style="display:none"
             onChange={handleFileSelect}
           />
+          <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" style="display:none" onChange={handleFileSelect} />
+          <input ref={photoInputRef} type="file" multiple accept="image/*,video/*" style="display:none" onChange={handleFileSelect} />
+          <Show when={attachMenuOpen()}>
+            <div class="attach-backdrop" onClick={() => setAttachMenuOpen(false)}>
+              <div class="attach-sheet" onClick={(e) => e.stopPropagation()}>
+                <div class="attach-handle" />
+                <div class="attach-header">
+                  <button type="button" class="attach-close" aria-label="Kapat" onClick={() => setAttachMenuOpen(false)}>
+                    <md-icon>close</md-icon>
+                  </button>
+                  <span>Oturuma ekle</span>
+                </div>
+                <div class="attach-grid">
+                  <button type="button" class="attach-tile" onClick={() => pick(cameraInputRef)}>
+                    <span class="attach-circle"><md-icon>photo_camera</md-icon></span>Kamera
+                  </button>
+                  <button type="button" class="attach-tile" onClick={() => pick(photoInputRef)}>
+                    <span class="attach-circle"><md-icon>image</md-icon></span>Fotoğraflar
+                  </button>
+                  <button type="button" class="attach-tile" onClick={() => pick(fileInputRef)}>
+                    <span class="attach-circle"><md-icon>upload_file</md-icon></span>Dosyalar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </Show>
 
           {/* Tools button */}
           <div class="toolbar-menu-anchor" style={{ display: isExternalModel(selectedModel()) ? "none" : "" }}>
@@ -1129,7 +1101,7 @@ export default function ChatView() {
   );
 
   return (
-    <div class="chat-view">
+    <div class="chat-view" onClick={handleCodeButtons}>
       <div class="chat-topbar">
         <md-icon-button class="sidebar-toggle" type="button" aria-label="Kenar çubuğu" onClick={() => setSidebarOpen((prev) => !prev)}>
           <md-icon>{sidebarOpen() ? "menu_open" : "menu"}</md-icon>

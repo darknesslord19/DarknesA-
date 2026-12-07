@@ -169,9 +169,12 @@ const md = new MarkdownIt({
       `<div class="md-code-block">` +
       `<div class="md-code-header">` +
       `<span class="md-code-lang">${md.utils.escapeHtml(languageLabel)}</span>` +
-      `<button class="md-code-copy" onclick="navigator.clipboard.writeText(this.closest('.md-code-block').querySelector('code').textContent).then(()=>{this.textContent='Kopyalandı!';setTimeout(()=>this.textContent='Kopyala',1500)})">Kopyala</button>` +
       `</div>` +
       `<pre class="md-code-pre"><code class="hljs">${highlighted}</code></pre>` +
+      `<div class="md-code-footer">` +
+      `<button type="button" class="md-code-btn" data-action="copy">Kopyala</button>` +
+      `<button type="button" class="md-code-btn" data-action="download" data-lang="${md.utils.escapeHtml(languageLabel)}">İndir</button>` +
+      `</div>` +
       `</div>`
     );
   },

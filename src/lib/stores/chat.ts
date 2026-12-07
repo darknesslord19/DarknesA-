@@ -11,6 +11,7 @@ import type {
   GeminiInlineData,
 } from "../api/types";
 import { DEFAULT_MODEL_ID, TITLE_MODEL, modelSupportsCodeExecution, modelSupportsUrlContext } from "../api/types";
+import { prepareFile } from "../files";
 import { isExternalModel } from "./connections";
 import { getActiveSystemInstruction } from "./custom-instructions";
 import { thinkingEnabled, setThinkingEnabled, thinkingLevel, setThinkingLevel, usesLevelBasedThinking, modelSupportsThinking, modelAlwaysThinking, clampThinkingLevelForModel } from "./thinking";
@@ -225,11 +226,13 @@ export async function addAttachment(file: File): Promise<void> {
 
   // Upload in the background; remove the entry on failure.
   try {
-    const result = await uploadFile(file, mimeType, file.name);
+    const prepared = await prepareFile(file);
+    const result = await uploadFile(prepared.file, prepared.mimeType, file.name);
     setPendingAttachments(produce((draft) => {
       const idx = draft.findIndex((a) => a.id === id);
       if (idx !== -1) {
         draft[idx].uploading = false;
+        draft[idx].mimeType = prepared.mimeType;
         draft[idx].fileUri = result.fileUri;
         draft[idx].expiresAt = result.expiresAt;
         draft[idx].apiKeyHint = result.apiKeyHint;
