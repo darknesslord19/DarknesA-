@@ -1,0 +1,33 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::loadLibrary has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/usr/local/lib/android/sdk/build-tools/37.0.0/lib/apksigner.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=test
+V2 Signer: certificate SHA-256 digest: c1b1a9e3dd4e0201defa8646d56f387b58ca98b6c24b1c37db654ccc69b7158d
+V2 Signer: certificate SHA-1 digest: bfbbd0f590bea13a7ee51aed9eb6f0d742023b43
+V2 Signer: certificate MD5 digest: e84216bec50189073ace1eef9ada4b4c
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 2048
+V2 Signer: public key SHA-256 digest: 00ea107ee4fa0acbbdca67b3b2f8026ff91222806d30e5f760fbca4414fda72f
+V2 Signer: public key SHA-1 digest: d7e86eca224e759b121291e00e12af596687192c
+V2 Signer: public key MD5 digest: fa79192dbe25e8a0c3422fcd8f3765c6
+exit=0
+Verification successful
+package: name='io.github.iamlooper.lumiai' versionCode='30050002' versionName='3.5.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='28'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='28'
+uses-permission: name='android.permission.READ_EXTERNAL_STORAGE' maxSdkVersion='28'
