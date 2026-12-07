@@ -1,17 +1,33 @@
 package io.github.iamlooper.lumiai
 
 import android.content.ComponentName
+import android.graphics.Color
+import android.view.View
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
   // Arayüzden uygulama simgesini değiştirmek için küçük köprü.
   private inner class IconBridge {
+    // Seçilen temaya göre kenar boşluğu rengi ve durum çubuğu simgeleri.
+    @JavascriptInterface
+    fun setDark(dark: Boolean) {
+      runOnUiThread {
+        findViewById<View>(android.R.id.content).setBackgroundColor(
+          Color.parseColor(if (dark) "#111418" else "#F8F9FF")
+        )
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        bars.isAppearanceLightStatusBars = !dark
+        bars.isAppearanceLightNavigationBars = !dark
+      }
+    }
+
     @JavascriptInterface
     fun setIcon(id: String) {
       val aliases = mapOf("neon" to "IconNeon", "mavi" to "IconMavi", "dugum" to "IconDugum", "siyah" to "IconSiyah")

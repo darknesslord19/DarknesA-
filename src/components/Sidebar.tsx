@@ -13,16 +13,12 @@ import {
   unpinConversations,
   archiveConversations,
   unarchiveConversations,
-  deleteAllConversations,
   streamingConvIds,
 } from "../lib/stores/chat";
 import type { Conversation } from "../lib/db";
 import { setSidebarOpen } from "../App";
-import { platformOpenUrl } from "../lib/platform";
-import ConnectionsDialog from "./ConnectionsDialog";
+import SettingsPage from "./SettingsPage";
 import "./Sidebar.css";
-
-const APP_VERSION = __APP_VERSION__;
 
 export default function Sidebar() {
   const [searchQuery, setSearchQuery] = createSignal("");
@@ -33,9 +29,7 @@ export default function Sidebar() {
   const [deleteConfirmId, setDeleteConfirmId] = createSignal<string | null>(null);
   const [selectedIds, setSelectedIds] = createSignal<Set<string>>(new Set());
   const [deleteSelectedConfirm, setDeleteSelectedConfirm] = createSignal(false);
-  const [deleteAllConfirm, setDeleteAllConfirm] = createSignal(false);
-  const [aboutOpen, setAboutOpen] = createSignal(false);
-  const [connectionsOpen, setConnectionsOpen] = createSignal(false);
+  const [settingsOpen, setSettingsOpen] = createSignal(false);
 
   const isSelectMode = () => selectedIds().size > 0;
 
@@ -356,7 +350,7 @@ export default function Sidebar() {
             <span class="account-avatar">D</span>
             <span class="account-name">Darknes Lord</span>
           </div>
-          <md-icon-button type="button" aria-label="Ayarlar" onClick={() => setConnectionsOpen(true)}>
+          <md-icon-button type="button" aria-label="Ayarlar" onClick={() => setSettingsOpen(true)}>
             <md-icon>settings</md-icon>
           </md-icon-button>
         </div>
@@ -424,67 +418,8 @@ export default function Sidebar() {
       </Portal>
     </Show>
 
-    {/* Delete All Confirmation Dialog */}
-    <Show when={deleteAllConfirm()}>
-      <Portal>
-        <div class="confirm-dialog-backdrop" onClick={() => setDeleteAllConfirm(false)}>
-          <div class="confirm-dialog" onClick={(e) => e.stopPropagation()}>
-            <md-icon class="confirm-dialog-icon confirm-dialog-icon-error">delete_sweep</md-icon>
-            <h2 class="md-typescale-headline-small confirm-dialog-title">Tüm sohbetler silinsin mi?</h2>
-            <p class="md-typescale-body-medium confirm-dialog-body">
-              Tüm sohbetler ve mesajları kalıcı olarak silinecek. Bu işlem geri alınamaz.
-            </p>
-            <div class="confirm-dialog-actions">
-              <button class="dialog-btn dialog-btn-cancel" onClick={() => setDeleteAllConfirm(false)}>
-                Vazgeç
-              </button>
-              <button
-                class="dialog-btn dialog-btn-danger"
-                onClick={() => { deleteAllConversations(); clearSelection(); setDeleteAllConfirm(false); }}
-              >
-                Tümünü sil
-              </button>
-            </div>
-          </div>
-        </div>
-      </Portal>
-    </Show>
-
-    <Show when={connectionsOpen()}>
-      <ConnectionsDialog
-        onClose={() => setConnectionsOpen(false)}
-        onAbout={() => { setConnectionsOpen(false); setAboutOpen(true); }}
-        onDeleteAll={() => { setConnectionsOpen(false); setDeleteAllConfirm(true); }}
-      />
-    </Show>
-
-    {/* About Dialog */}
-    <Show when={aboutOpen()}>
-      <Portal>
-        <div class="confirm-dialog-backdrop" onClick={() => setAboutOpen(false)}>
-          <div class="confirm-dialog about-dialog" onClick={(e) => e.stopPropagation()}>
-            <div class="about-logo-container">
-              <div class="about-logo lumi-logo" />
-            </div>
-            <h2 class="md-typescale-headline-small confirm-dialog-title">DarknesAI</h2>
-            <p class="md-typescale-body-medium about-tagline">
-              Lumi AI (Looper, MIT lisansı) tabanlı çoklu yapay zeka sohbet uygulaması
-            </p>
-            <p class="md-typescale-body-small about-version">Sürüm {APP_VERSION}</p>
-            <div class="confirm-dialog-actions about-actions">
-              <button
-                class="dialog-btn dialog-btn-cancel"
-                onClick={(e) => { e.preventDefault(); platformOpenUrl("https://github.com/darknesslord19/DarknesA-"); }}
-              >
-                GitHub
-              </button>
-              <button class="dialog-btn dialog-btn-confirm" onClick={() => setAboutOpen(false)}>
-                Kapat
-              </button>
-            </div>
-          </div>
-        </div>
-      </Portal>
+    <Show when={settingsOpen()}>
+      <SettingsPage onClose={() => setSettingsOpen(false)} />
     </Show>
     </>
   );

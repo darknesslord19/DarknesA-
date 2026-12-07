@@ -84,6 +84,13 @@ export async function submitApiKey(key: string): Promise<void> {
   }
 }
 
+/** Anahtarı siler, pencere açmaz (ayarlar sayfası için). */
+export async function forgetApiKey(): Promise<void> {
+  await clearApiKey();
+  setApiKeySignal(null);
+  setApiKeyError(null);
+}
+
 /**
  * Clears the stored API key and re-opens the key dialog.
  */

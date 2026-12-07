@@ -59,8 +59,7 @@
 }
 
 /* === Dark Theme - Material Theme Builder seed #6DB0FF === */
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
     --md-sys-color-primary: #A2C9FE;
     --md-sys-color-on-primary: #00325B;
     --md-sys-color-primary-container: #1D4875;
@@ -100,7 +99,6 @@
     --md-sys-color-surface-tint: #A2C9FE;
     --md-elevation-shadow-color: rgba(0, 0, 0, 0.3);
   }
-}
 
 /* === Global Styles === */
 

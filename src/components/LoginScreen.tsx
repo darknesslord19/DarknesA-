@@ -12,7 +12,7 @@ import { platformOpenUrl } from "../lib/platform";
 import { providers, saveProvider, firstExternalModel, PROVIDER_PRESETS } from "../lib/stores/connections";
 import { fetchModels } from "../lib/api/providers";
 import { setSelectedModel } from "../lib/stores/chat";
-import ConnectionsDialog from "./ConnectionsDialog";
+import SettingsPage from "./SettingsPage";
 import "./LoginScreen.css";
 
 const AISTUDIO_KEY_URL = "https://aistudio.google.com/app/apikey";
@@ -132,7 +132,7 @@ export default function LoginScreen() {
         </form>
       </div>
       <Show when={advanced()}>
-        <ConnectionsDialog onClose={() => setAdvanced(false)} />
+        <SettingsPage onboarding onClose={() => setAdvanced(false)} />
       </Show>
     </div>
   );

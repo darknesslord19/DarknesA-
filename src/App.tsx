@@ -3,6 +3,7 @@ import { apiKey, apiKeyDialogOpen, isOnboardingFlow, initAuth } from "./lib/stor
 import { loadConversations, setSelectedModel } from "./lib/stores/chat";
 import { loadCustomInstructions } from "./lib/stores/custom-instructions";
 import { loadConnections, firstExternalModel } from "./lib/stores/connections";
+import { applyTheme } from "./lib/stores/theme";
 import { applyLogo } from "./lib/stores/logo";
 import { initDB } from "./lib/db";
 import { isTauri, isMobile, platformOpenUrl } from "./lib/platform";
@@ -23,6 +24,7 @@ function App() {
   const [appReady, setAppReady] = createSignal(false);
 
   applyLogo();
+  applyTheme();
 
   onMount(async () => {
     await initDB();

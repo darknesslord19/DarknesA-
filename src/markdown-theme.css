@@ -451,94 +451,91 @@
 
 /* === Dark Mode Syntax Colors (palette: primary #A2C9FE, tertiary #D8BDE3) === */
 
-@media (prefers-color-scheme: dark) {
-  .hljs {
+:root[data-theme="dark"] .hljs {
     color: #E1E2E8;
     background: transparent;
   }
 
-  .hljs-comment,
-  .hljs-quote {
+:root[data-theme="dark"] .hljs-comment,
+:root[data-theme="dark"] .hljs-quote {
     color: #8D9199;
     font-style: italic;
   }
 
-  .hljs-keyword,
-  .hljs-selector-tag,
-  .hljs-type {
+:root[data-theme="dark"] .hljs-keyword,
+:root[data-theme="dark"] .hljs-selector-tag,
+:root[data-theme="dark"] .hljs-type {
     color: #D8BDE3;
     font-weight: 500;
   }
 
-  .hljs-literal,
-  .hljs-number,
-  .hljs-symbol,
-  .hljs-bullet {
+:root[data-theme="dark"] .hljs-literal,
+:root[data-theme="dark"] .hljs-number,
+:root[data-theme="dark"] .hljs-symbol,
+:root[data-theme="dark"] .hljs-bullet {
     color: #FFB68C;
   }
 
-  .hljs-string,
-  .hljs-doctag,
-  .hljs-regexp {
+:root[data-theme="dark"] .hljs-string,
+:root[data-theme="dark"] .hljs-doctag,
+:root[data-theme="dark"] .hljs-regexp {
     color: #7BDBA0;
   }
 
-  .hljs-title,
-  .hljs-title.function_,
-  .hljs-title.class_,
-  .hljs-section {
+:root[data-theme="dark"] .hljs-title,
+:root[data-theme="dark"] .hljs-title.function_,
+:root[data-theme="dark"] .hljs-title.class_,
+:root[data-theme="dark"] .hljs-section {
     color: #A2C9FE;
     font-weight: 500;
   }
 
-  .hljs-built_in,
-  .hljs-builtin-name {
+:root[data-theme="dark"] .hljs-built_in,
+:root[data-theme="dark"] .hljs-builtin-name {
     color: #D3E4FF;
   }
 
-  .hljs-attr,
-  .hljs-attribute {
+:root[data-theme="dark"] .hljs-attr,
+:root[data-theme="dark"] .hljs-attribute {
     color: #BBC7DB;
   }
 
-  .hljs-variable,
-  .hljs-template-variable {
+:root[data-theme="dark"] .hljs-variable,
+:root[data-theme="dark"] .hljs-template-variable {
     color: #FFB4AB;
   }
 
-  .hljs-params {
+:root[data-theme="dark"] .hljs-params {
     color: #C3C6CF;
   }
 
-  .hljs-meta,
-  .hljs-meta .hljs-keyword {
+:root[data-theme="dark"] .hljs-meta,
+:root[data-theme="dark"] .hljs-meta .hljs-keyword {
     color: #A2C9FE;
     font-weight: 500;
   }
 
-  .hljs-tag {
+:root[data-theme="dark"] .hljs-tag {
     color: #C3C6CF;
   }
 
-  .hljs-name,
-  .hljs-tag .hljs-attr {
+:root[data-theme="dark"] .hljs-name,
+:root[data-theme="dark"] .hljs-tag .hljs-attr {
     color: #D8BDE3;
   }
 
-  .hljs-tag .hljs-string {
+:root[data-theme="dark"] .hljs-tag .hljs-string {
     color: #7BDBA0;
   }
 
-  .hljs-deletion {
+:root[data-theme="dark"] .hljs-deletion {
     color: #FFB4AB;
     background: rgba(147, 0, 10, 0.3);
   }
 
-  .hljs-addition {
+:root[data-theme="dark"] .hljs-addition {
     color: #7BDBA0;
     background: rgba(26, 107, 60, 0.2);
   }
-}
 
-.md-code-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 8px; border-top: 1px solid var(--md-sys-color-outline-variant); }
-.md-code-btn { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant); background: transparent; color: var(--md-sys-color-primary); cursor: pointer; }
+:root[data-theme="dark"] .md-code-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 8px; border-top: 1px solid var(--md-sys-color-outline-variant); }
