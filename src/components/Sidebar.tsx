@@ -20,6 +20,7 @@ import type { Conversation } from "../lib/db";
 import { apiKey, openApiKeyDialog } from "../lib/stores/auth";
 import { setSidebarOpen } from "../App";
 import { platformOpenUrl } from "../lib/platform";
+import ConnectionsDialog from "./ConnectionsDialog";
 import "./Sidebar.css";
 
 const APP_VERSION = __APP_VERSION__;
@@ -35,6 +36,7 @@ export default function Sidebar() {
   const [deleteSelectedConfirm, setDeleteSelectedConfirm] = createSignal(false);
   const [deleteAllConfirm, setDeleteAllConfirm] = createSignal(false);
   const [aboutOpen, setAboutOpen] = createSignal(false);
+  const [connectionsOpen, setConnectionsOpen] = createSignal(false);
 
   const isSelectMode = () => selectedIds().size > 0;
 
@@ -205,7 +207,7 @@ export default function Sidebar() {
             <md-icon-button
               class="conv-menu-btn"
               type="button"
-              aria-label="Menu"
+              aria-label="Menü"
               onClick={(e: Event) => openContextMenu(e, conv.id)}
             >
               <md-icon>more_horiz</md-icon>
@@ -218,23 +220,23 @@ export default function Sidebar() {
           <div class="conv-context-menu" onClick={(e) => e.stopPropagation()}>
             <button class="context-menu-item" onClick={() => startRename(conv.id)}>
               <md-icon>edit</md-icon>
-              <span>Rename</span>
+              <span>Yeniden adlandır</span>
             </button>
             <button class="context-menu-item" onClick={() => { togglePinConversation(conv.id); setContextMenuId(null); }}>
               <md-icon>push_pin</md-icon>
-              <span>{conv.pinned ? "Unpin" : "Pin chat"}</span>
+              <span>{conv.pinned ? "Sabitlemeyi kaldır" : "Sabitle"}</span>
             </button>
             <button class="context-menu-item" onClick={() => { toggleArchiveConversation(conv.id); setContextMenuId(null); }}>
               <md-icon>{conv.archived ? "unarchive" : "archive"}</md-icon>
-              <span>{conv.archived ? "Unarchive" : "Archive"}</span>
+              <span>{conv.archived ? "Arşivden çıkar" : "Arşivle"}</span>
             </button>
             <button class="context-menu-item" onClick={() => { toggleSelect(conv.id); setContextMenuId(null); }}>
               <md-icon>checklist</md-icon>
-              <span>Select</span>
+              <span>Seç</span>
             </button>
             <button class="context-menu-item context-menu-danger" onClick={() => { setDeleteConfirmId(conv.id); setContextMenuId(null); }}>
               <md-icon>delete</md-icon>
-              <span>Delete</span>
+              <span>Sil</span>
             </button>
           </div>
           <div class="popup-backdrop" onClick={() => setContextMenuId(null)} />
@@ -250,36 +252,36 @@ export default function Sidebar() {
         <div class="sidebar-header">
           <div class="sidebar-brand">
             <div class="brand-icon lumi-logo" />
-            <span class="md-typescale-title-medium">Lumi AI</span>
+            <span class="md-typescale-title-medium">DarknesAI</span>
           </div>
-          <md-icon-button type="button" aria-label="New chat" onClick={handleNewChat}>
+          <md-icon-button type="button" aria-label="Yeni sohbet" onClick={handleNewChat}>
             <md-icon>edit_square</md-icon>
           </md-icon-button>
         </div>
       }>
         <div class="sidebar-header select-toolbar">
           <div class="select-toolbar-info">
-            <md-icon-button type="button" aria-label="Cancel selection" onClick={clearSelection}>
+            <md-icon-button type="button" aria-label="Seçimi iptal et" onClick={clearSelection}>
               <md-icon>close</md-icon>
             </md-icon-button>
-            <span class="md-typescale-title-medium">{selectedIds().size} selected</span>
+            <span class="md-typescale-title-medium">{selectedIds().size} seçili</span>
           </div>
           <div class="select-toolbar-actions">
             <md-icon-button
               type="button"
-              aria-label={allSelectedPinned() ? "Unpin selected" : "Pin selected"}
+              aria-label={allSelectedPinned() ? "Seçilenlerin sabitlemesini kaldır" : "Seçilenleri sabitle"}
               onClick={handleBatchPin}
             >
               <md-icon>{allSelectedPinned() ? "keep_off" : "push_pin"}</md-icon>
             </md-icon-button>
             <md-icon-button
               type="button"
-              aria-label={allSelectedArchived() ? "Unarchive selected" : "Archive selected"}
+              aria-label={allSelectedArchived() ? "Seçilenleri arşivden çıkar" : "Seçilenleri arşivle"}
               onClick={handleBatchArchive}
             >
               <md-icon>{allSelectedArchived() ? "unarchive" : "archive"}</md-icon>
             </md-icon-button>
-            <md-icon-button type="button" aria-label="Delete selected" onClick={() => setDeleteSelectedConfirm(true)}>
+            <md-icon-button type="button" aria-label="Seçilenleri sil" onClick={() => setDeleteSelectedConfirm(true)}>
               <md-icon>delete</md-icon>
             </md-icon-button>
           </div>
@@ -291,7 +293,7 @@ export default function Sidebar() {
         <input
           type="text"
           class="search-input md-typescale-body-medium"
-          placeholder="Search chats..."
+          placeholder="Sohbetlerde ara..."
           value={searchQuery()}
           onInput={(e) => setSearchQuery(e.currentTarget.value)}
         />
@@ -307,19 +309,19 @@ export default function Sidebar() {
           when={hasAnyConversation()}
           fallback={
             <div class="sidebar-empty md-typescale-body-medium">
-              {searchQuery() ? "No matching chats" : "No conversations yet"}
+              {searchQuery() ? "Eşleşen sohbet yok" : "Henüz sohbet yok"}
             </div>
           }
         >
           {/* Pinned Section */}
           <Show when={pinnedConversations().length > 0}>
-            <div class="sidebar-section-label md-typescale-label-medium">Pinned</div>
+            <div class="sidebar-section-label md-typescale-label-medium">Sabitlenenler</div>
             <For each={pinnedConversations()}>{(conv) => renderConvItem(conv)}</For>
           </Show>
 
           {/* Regular Chats */}
           <Show when={regularConversations().length > 0}>
-            <div class="sidebar-section-label md-typescale-label-medium">Chats</div>
+            <div class="sidebar-section-label md-typescale-label-medium">Sohbetler</div>
             <For each={regularConversations()}>{(conv) => renderConvItem(conv)}</For>
           </Show>
 
@@ -327,7 +329,7 @@ export default function Sidebar() {
           <Show when={archivedConversations().length > 0}>
             <button class="archived-toggle" onClick={() => setShowArchived((v) => !v)}>
               <md-icon>archive</md-icon>
-              <span class="md-typescale-label-medium">Archived ({archivedConversations().length})</span>
+              <span class="md-typescale-label-medium">Arşiv ({archivedConversations().length})</span>
               <md-icon class="archived-chevron">{showArchived() ? "expand_less" : "expand_more"}</md-icon>
             </button>
             <Show when={showArchived()}>
@@ -340,14 +342,18 @@ export default function Sidebar() {
       <div class="sidebar-footer">
         <md-divider></md-divider>
         <div class="sidebar-footer-actions">
+          <button class="footer-action-item" onClick={() => setConnectionsOpen(true)}>
+            <md-icon>hub</md-icon>
+            <span>Bağlantılar (AI ve MCP)</span>
+          </button>
           <button class="footer-action-item" onClick={() => setAboutOpen(true)}>
             <md-icon>info</md-icon>
-            <span>About</span>
+            <span>Hakkında</span>
           </button>
           <Show when={conversations.length > 0}>
             <button class="footer-action-item footer-action-danger" onClick={() => setDeleteAllConfirm(true)}>
               <md-icon>delete_sweep</md-icon>
-              <span>Delete all chats</span>
+              <span>Tüm sohbetleri sil</span>
             </button>
           </Show>
         </div>
@@ -356,12 +362,12 @@ export default function Sidebar() {
           <div class="account-info">
             <md-icon class="account-icon">key</md-icon>
             <span class="md-typescale-body-medium account-email">
-              {apiKey() ? "API key configured" : "No API key set"}
+              {apiKey() ? "Gemini anahtarı kayıtlı" : "Gemini anahtarı yok"}
             </span>
           </div>
           <md-icon-button
             type="button"
-            aria-label="Manage API key"
+            aria-label="API anahtarını yönet"
             onClick={openApiKeyDialog}
           >
             <md-icon>settings</md-icon>
@@ -376,13 +382,13 @@ export default function Sidebar() {
         <div class="confirm-dialog-backdrop" onClick={() => setDeleteConfirmId(null)}>
           <div class="confirm-dialog" onClick={(e) => e.stopPropagation()}>
             <md-icon class="confirm-dialog-icon confirm-dialog-icon-error">delete_outline</md-icon>
-            <h2 class="md-typescale-headline-small confirm-dialog-title">Delete chat?</h2>
+            <h2 class="md-typescale-headline-small confirm-dialog-title">Sohbet silinsin mi?</h2>
             <p class="md-typescale-body-medium confirm-dialog-body">
-              This will permanently delete this conversation and all its messages. This action cannot be undone.
+              Bu sohbet ve tüm mesajları kalıcı olarak silinecek. Bu işlem geri alınamaz.
             </p>
             <div class="confirm-dialog-actions">
               <button class="dialog-btn dialog-btn-cancel" onClick={() => setDeleteConfirmId(null)}>
-                Cancel
+                Vazgeç
               </button>
               <button
                 class="dialog-btn dialog-btn-danger"
@@ -400,7 +406,7 @@ export default function Sidebar() {
                   setDeleteConfirmId(null);
                 }}
               >
-                Delete
+                Sil
               </button>
             </div>
           </div>
@@ -414,16 +420,16 @@ export default function Sidebar() {
         <div class="confirm-dialog-backdrop" onClick={() => setDeleteSelectedConfirm(false)}>
           <div class="confirm-dialog" onClick={(e) => e.stopPropagation()}>
             <md-icon class="confirm-dialog-icon confirm-dialog-icon-error">delete_outline</md-icon>
-            <h2 class="md-typescale-headline-small confirm-dialog-title">Delete {selectedIds().size} chats?</h2>
+            <h2 class="md-typescale-headline-small confirm-dialog-title">{selectedIds().size} sohbet silinsin mi?</h2>
             <p class="md-typescale-body-medium confirm-dialog-body">
-              This will permanently delete the selected conversations and all their messages. This action cannot be undone.
+              Seçili sohbetler ve tüm mesajları kalıcı olarak silinecek. Bu işlem geri alınamaz.
             </p>
             <div class="confirm-dialog-actions">
               <button class="dialog-btn dialog-btn-cancel" onClick={() => setDeleteSelectedConfirm(false)}>
-                Cancel
+                Vazgeç
               </button>
               <button class="dialog-btn dialog-btn-danger" onClick={handleBatchDelete}>
-                Delete
+                Sil
               </button>
             </div>
           </div>
@@ -437,24 +443,28 @@ export default function Sidebar() {
         <div class="confirm-dialog-backdrop" onClick={() => setDeleteAllConfirm(false)}>
           <div class="confirm-dialog" onClick={(e) => e.stopPropagation()}>
             <md-icon class="confirm-dialog-icon confirm-dialog-icon-error">delete_sweep</md-icon>
-            <h2 class="md-typescale-headline-small confirm-dialog-title">Delete all chats?</h2>
+            <h2 class="md-typescale-headline-small confirm-dialog-title">Tüm sohbetler silinsin mi?</h2>
             <p class="md-typescale-body-medium confirm-dialog-body">
-              This will permanently delete all conversations and their messages. This action cannot be undone.
+              Tüm sohbetler ve mesajları kalıcı olarak silinecek. Bu işlem geri alınamaz.
             </p>
             <div class="confirm-dialog-actions">
               <button class="dialog-btn dialog-btn-cancel" onClick={() => setDeleteAllConfirm(false)}>
-                Cancel
+                Vazgeç
               </button>
               <button
                 class="dialog-btn dialog-btn-danger"
                 onClick={() => { deleteAllConversations(); clearSelection(); setDeleteAllConfirm(false); }}
               >
-                Delete all
+                Tümünü sil
               </button>
             </div>
           </div>
         </div>
       </Portal>
+    </Show>
+
+    <Show when={connectionsOpen()}>
+      <ConnectionsDialog onClose={() => setConnectionsOpen(false)} />
     </Show>
 
     {/* About Dialog */}
@@ -465,20 +475,20 @@ export default function Sidebar() {
             <div class="about-logo-container">
               <div class="about-logo lumi-logo" />
             </div>
-            <h2 class="md-typescale-headline-small confirm-dialog-title">Lumi AI</h2>
+            <h2 class="md-typescale-headline-small confirm-dialog-title">DarknesAI</h2>
             <p class="md-typescale-body-medium about-tagline">
-              A friendly, human-like AI chatbot powered by Gemini
+              Lumi AI (Looper, MIT lisansı) tabanlı çoklu yapay zeka sohbet uygulaması
             </p>
-            <p class="md-typescale-body-small about-version">Version {APP_VERSION}</p>
+            <p class="md-typescale-body-small about-version">Sürüm {APP_VERSION}</p>
             <div class="confirm-dialog-actions about-actions">
               <button
                 class="dialog-btn dialog-btn-cancel"
-                onClick={(e) => { e.preventDefault(); platformOpenUrl("https://github.com/iamlooper/Lumi-AI"); }}
+                onClick={(e) => { e.preventDefault(); platformOpenUrl("https://github.com/darknesslord19/DarknesA-"); }}
               >
                 GitHub
               </button>
               <button class="dialog-btn dialog-btn-confirm" onClick={() => setAboutOpen(false)}>
-                Close
+                Kapat
               </button>
             </div>
           </div>

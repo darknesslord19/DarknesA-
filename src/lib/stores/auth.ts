@@ -58,7 +58,7 @@ export async function submitApiKey(key: string): Promise<void> {
   setApiKeyError(null);
 
   if (!trimmed) {
-    setApiKeyError("Please enter an API key.");
+    setApiKeyError("Lütfen bir API anahtarı girin.");
     return;
   }
 

@@ -39,7 +39,7 @@ export async function clearApiKey(): Promise<void> {
 export async function validateApiKey(key: string): Promise<string | null> {
   const trimmed = key.trim();
   if (!trimmed) {
-    return "API key cannot be empty.";
+    return "API anahtarı boş olamaz.";
   }
 
   try {
@@ -51,7 +51,7 @@ export async function validateApiKey(key: string): Promise<string | null> {
     if (resp.ok) return null;
 
     if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
-      let message = "Invalid API key.";
+      let message = "Geçersiz API anahtarı.";
       try {
         const body = (await resp.json()) as { error?: { message?: string } };
         if (body.error?.message) message = body.error.message;

@@ -37,9 +37,9 @@ export default function LoginScreen() {
         <div class="login-logo">
           <div class="login-icon lumi-logo" />
         </div>
-        <h1 class="md-typescale-display-small login-title">Lumi AI</h1>
+        <h1 class="md-typescale-display-small login-title">DarknesAI</h1>
         <p class="md-typescale-body-large login-subtitle">
-          Enter your Gemini API key to get started
+          Başlamak için Gemini API anahtarınızı girin. Başka bir servis kullanacaksanız atlayıp menüdeki Bağlantılar bölümünü açın.
         </p>
 
         <Show when={apiKeyError()}>
@@ -63,7 +63,7 @@ export default function LoginScreen() {
           </div>
 
           <p class="md-typescale-body-small login-disclaimer api-key-hint">
-            Get your free API key from{" "}
+            Ücretsiz API anahtarı:{" "}
             <a href={AISTUDIO_KEY_URL} class="login-link" onClick={handleGetKey}>
               Google AI Studio
             </a>
@@ -85,7 +85,7 @@ export default function LoginScreen() {
                 }
               >
                 <md-icon slot="icon">key</md-icon>
-                Save API Key
+                Anahtarı Kaydet
               </Show>
             </md-filled-button>
 
@@ -95,7 +95,7 @@ export default function LoginScreen() {
               onClick={handleSkip}
               disabled={apiKeyLoading()}
             >
-              Skip for now
+              Şimdilik atla
             </button>
           </div>
         </form>
@@ -136,9 +136,9 @@ export function ApiKeyDialog() {
     <Portal>
       <div class="apikey-dialog-backdrop" onClick={handleCancel}>
         <div class="apikey-dialog" onClick={(e) => e.stopPropagation()}>
-          <h2 class="md-typescale-headline-small apikey-dialog-title">API Key Settings</h2>
+          <h2 class="md-typescale-headline-small apikey-dialog-title">API Anahtarı Ayarları</h2>
           <p class="md-typescale-body-medium apikey-dialog-subtitle">
-            Update your Gemini API key
+            Gemini API anahtarınızı güncelleyin
           </p>
 
           <Show when={apiKeyError()}>
@@ -162,7 +162,7 @@ export function ApiKeyDialog() {
             </div>
 
             <p class="md-typescale-body-small login-disclaimer api-key-hint">
-              Get your free API key from{" "}
+              Ücretsiz API anahtarı:{" "}
               <a href={AISTUDIO_KEY_URL} class="login-link" onClick={handleGetKey}>
                 Google AI Studio
               </a>
@@ -184,7 +184,7 @@ export function ApiKeyDialog() {
                   }
                 >
                   <md-icon slot="icon">key</md-icon>
-                  Save API Key
+                  Anahtarı Kaydet
                 </Show>
               </md-filled-button>
 
@@ -194,7 +194,7 @@ export function ApiKeyDialog() {
                 onClick={handleCancel}
                 disabled={apiKeyLoading()}
               >
-                Cancel
+                Vazgeç
               </button>
             </div>
           </form>
@@ -205,7 +205,7 @@ export function ApiKeyDialog() {
             onClick={handleRemoveKey}
             disabled={apiKeyLoading()}
           >
-            Remove API key
+            API anahtarını kaldır
           </button>
         </div>
       </div>

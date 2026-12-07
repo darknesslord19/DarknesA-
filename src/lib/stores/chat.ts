@@ -11,6 +11,7 @@ import type {
   GeminiInlineData,
 } from "../api/types";
 import { DEFAULT_MODEL_ID, TITLE_MODEL, modelSupportsCodeExecution, modelSupportsUrlContext } from "../api/types";
+import { isExternalModel } from "./connections";
 import { getActiveSystemInstruction } from "./custom-instructions";
 import { thinkingEnabled, setThinkingEnabled, thinkingLevel, setThinkingLevel, usesLevelBasedThinking, modelSupportsThinking, modelAlwaysThinking, clampThinkingLevelForModel } from "./thinking";
 
@@ -153,7 +154,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(new Error(`Failed to read file: ${file.name}`));
+    reader.onerror = () => reject(new Error(`Dosya okunamadı: ${file.name}`));
     reader.readAsDataURL(file);
   });
 }
@@ -164,26 +165,26 @@ function readFileAsDataUrl(file: File): Promise<string> {
  * the user needs to know they can retry by re-selecting the file.
  */
 function friendlyUploadError(err: unknown): string {
-  if (!(err instanceof Error)) return "Upload failed. Please try the file again.";
+  if (!(err instanceof Error)) return "Yükleme başarısız. Dosyayı tekrar deneyin.";
   const msg = err.message;
-  if (msg.includes("No API key")) return msg;
+  if (msg.includes("API anahtarı yok")) return msg;
   const statusMatch = msg.match(/got status: (\d+)/);
   if (statusMatch) {
     const code = parseInt(statusMatch[1], 10);
     switch (code) {
-      case 400: return "File type or size is not supported. Please try a different file.";
-      case 401: return "Invalid API key. Please check your key in Settings.";
-      case 403: return "Access denied. Your API key may not have permission to upload files.";
-      case 429: return "Upload rate limit reached. Please wait a moment and try again.";
+      case 400: return "Dosya türü veya boyutu desteklenmiyor.";
+      case 401: return "Geçersiz API anahtarı. Ayarlardan kontrol edin.";
+      case 403: return "Erişim reddedildi. Anahtarınızın dosya yükleme izni olmayabilir.";
+      case 429: return "Yükleme sınırına ulaşıldı. Biraz bekleyin.";
       case 500:
-      case 503: return "The Gemini API is temporarily unavailable. Please try again.";
-      default: return `Upload failed (${code}). Please try the file again.`;
+      case 503: return "Gemini API şu an kullanılamıyor.";
+      default: return `Yükleme başarısız (${code}). Dosyayı tekrar deneyin.`;
     }
   }
   if (msg.includes("Failed to fetch") || msg.includes("NetworkError") || msg.toLowerCase().includes("network")) {
-    return "Network error during upload. Check your connection and try again.";
+    return "Yükleme sırasında ağ hatası. Bağlantınızı kontrol edin.";
   }
-  return "Upload failed. Please try the file again.";
+  return "Yükleme başarısız. Dosyayı tekrar deneyin.";
 }
 
 /**
@@ -284,7 +285,7 @@ export function loadAttachmentsFromParts(parts: MessagePart[]): void {
         fileUri: part.fileUri,
         expiresAt: part.expiresAt,
         apiKeyHint: part.apiKeyHint,
-        uploadError: expired ? "File has expired. Please re-attach to include it." : undefined,
+        uploadError: expired ? "Dosyanın süresi doldu. Yeniden ekleyin." : undefined,
       });
     }
   }
@@ -379,7 +380,7 @@ export async function createConversation(title?: string): Promise<string> {
   const now = Date.now();
   const conv: Conversation = {
     id: crypto.randomUUID(),
-    title: title || "New Chat",
+    title: title || "Yeni Sohbet",
     model: selectedModel(),
     searchEnabled: searchEnabled(),
     urlContextEnabled: urlContextEnabled(),
@@ -742,7 +743,7 @@ export async function branchToNewChat(messageId: string): Promise<void> {
   const newConvId = crypto.randomUUID();
   const newConv: Conversation = {
     id: newConvId,
-    title: `Branch: ${originalConv?.title || "Chat"}`,
+    title: `Dal: ${originalConv?.title || "Sohbet"}`,
     model: selectedModel(),
     createdAt: now,
     updatedAt: now,
@@ -1167,20 +1168,20 @@ async function cacheThoughtSignature(
 
 // === Title Generation ===
 
-async function generateTitle(userText: string, modelText: string, convId: string): Promise<void> {
+async function generateTitle(userText: string, modelText: string, convId: string, model: string): Promise<void> {
   try {
     const contents: GeminiContent[] = [
       {
         role: "user",
         parts: [
           {
-            text: `Generate a very short title (max 6 words) for this conversation. Reply with ONLY the title, nothing else.\n\nUser: ${userText.slice(0, 500)}\nAssistant: ${modelText.slice(0, 500)}`,
+            text: `Generate a very short title (max 6 words, same language as the user) for this conversation. Reply with ONLY the title, nothing else.\n\nUser: ${userText.slice(0, 500)}\nAssistant: ${modelText.slice(0, 500)}`,
           },
         ],
       },
     ];
 
-    const result = await sendChat(TITLE_MODEL, contents, { maxOutputTokens: 30 });
+    const result = await sendChat(isExternalModel(model) ? model : TITLE_MODEL, contents, { maxOutputTokens: 30 });
     const title = result.parts
       .filter((p) => p.text)
       .map((p) => p.text!)
@@ -1424,7 +1425,7 @@ async function startStream(
 
         // Title generation on first exchange
         if (turnCount <= 1 && fullText) {
-          generateTitle(userText, fullText, convId);
+          generateTitle(userText, fullText, convId, model);
         }
       }
 
@@ -1455,7 +1456,7 @@ async function startStream(
     setStreamingConvIds(produce((d) => { delete d[convId]; }));
     setStreamingBranchCtx(produce((d) => { delete d[convId]; }));
     if (isViewing()) {
-      setChatError(err instanceof Error ? err.message : "Network error");
+      setChatError(err instanceof Error ? err.message : "Ağ hatası");
       setStreamingText("");
       setStreamingThinking("");
       setStreamingImages([]);

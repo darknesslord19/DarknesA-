@@ -2,6 +2,7 @@ import { Show, onMount } from "solid-js";
 import { apiKeyDialogOpen, isOnboardingFlow, initAuth } from "./lib/stores/auth";
 import { loadConversations } from "./lib/stores/chat";
 import { loadCustomInstructions } from "./lib/stores/custom-instructions";
+import { loadConnections } from "./lib/stores/connections";
 import { initDB } from "./lib/db";
 import { isTauri, isMobile, platformOpenUrl } from "./lib/platform";
 import { createSignal } from "solid-js";
@@ -25,6 +26,7 @@ function App() {
     await initAuth();
     await loadConversations();
     await loadCustomInstructions();
+    await loadConnections();
     setAppReady(true);
 
     // === Tauri-Specific: Native App Behavior ===

@@ -44,6 +44,7 @@ import {
 } from "../lib/stores/chat";
 import type { Message, MessagePart } from "../lib/db";
 import { AVAILABLE_MODELS, modelSupportsCodeExecution, modelSupportsUrlContext } from "../lib/api/types";
+import { providers, externalModelId, externalModelName, isExternalModel } from "../lib/stores/connections";
 import { renderMarkdown } from "../lib/markdown";
 import {
   customInstructions,
@@ -75,6 +76,8 @@ import {
   NIGHT_GROUPS,
   type ContextGroup,
 } from "./chat-constants";
+
+const LEVEL_NAMES: Record<string, string> = { low: "Düşük", medium: "Orta", high: "Yüksek" };
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -248,18 +251,17 @@ export default function ChatView() {
   const thinkingLabel = () => {
     if (!modelSupportsThinking(selectedModel())) return "";
     if (modelAlwaysThinking(selectedModel())) {
-      const lvl = thinkingLevel();
-      return lvl.charAt(0).toUpperCase() + lvl.slice(1);
+      return LEVEL_NAMES[thinkingLevel()];
     }
-    if (!thinkingEnabled()) return "Off";
+    if (!thinkingEnabled()) return "Kapalı";
     if (usesLevelBasedThinking(selectedModel())) {
-      const lvl = thinkingLevel();
-      return lvl.charAt(0).toUpperCase() + lvl.slice(1);
+      return LEVEL_NAMES[thinkingLevel()];
     }
     return "";
   };
 
   const currentModelName = () => {
+    if (isExternalModel(selectedModel())) return externalModelName(selectedModel());
     return AVAILABLE_MODELS.find((m) => m.id === selectedModel())?.name ?? selectedModel();
   };
 
@@ -297,10 +299,10 @@ export default function ChatView() {
   const getFileTypeInfo = (mimeType: string): { icon: string; label: string } => {
     if (mimeType.startsWith("image/")) return { icon: "image", label: mimeType.split("/")[1]?.toUpperCase() || "IMG" };
     if (mimeType.startsWith("video/")) return { icon: "videocam", label: "Video" };
-    if (mimeType.startsWith("audio/")) return { icon: "audio_file", label: "Audio" };
+    if (mimeType.startsWith("audio/")) return { icon: "audio_file", label: "Ses" };
     if (mimeType === "application/pdf") return { icon: "picture_as_pdf", label: "PDF" };
     if (mimeType.startsWith("text/")) return { icon: "description", label: "TXT" };
-    return { icon: "attach_file", label: "File" };
+    return { icon: "attach_file", label: "Dosya" };
   };
 
   // === Part Renderers ===
@@ -315,7 +317,7 @@ export default function ChatView() {
           <details class="message-thinking">
             <summary class="md-typescale-label-medium thinking-label">
               <md-icon class="thinking-icon">psychology</md-icon>
-              Thinking
+              Düşünme
             </summary>
             <div class="thinking-content md-typescale-body-small message-text" innerHTML={renderMarkdown(part.text)} />
           </details>
@@ -329,7 +331,7 @@ export default function ChatView() {
             <div class="message-image-container">
               <img
                 src={`data:${part.mimeType};base64,${part.data}`}
-                alt={part.label || "Image"}
+                alt={part.label || "Görsel"}
                 class="message-image"
                 loading="lazy"
               />
@@ -337,7 +339,7 @@ export default function ChatView() {
                 <button
                   class="image-download-btn"
                   type="button"
-                  aria-label="Download image"
+                  aria-label="Görseli indir"
                   onClick={() => downloadInlineImage(part.mimeType, part.data, part.label)}
                 >
                   <md-icon>download</md-icon>
@@ -349,7 +351,7 @@ export default function ChatView() {
         return (
           <div class="message-file-chip">
             <md-icon>description</md-icon>
-            <span class="md-typescale-label-medium">{part.label || "File"}</span>
+            <span class="md-typescale-label-medium">{part.label || "Dosya"}</span>
           </div>
         );
 
@@ -360,7 +362,7 @@ export default function ChatView() {
         return (
           <div class="message-file-chip">
             <md-icon>description</md-icon>
-            <span class="md-typescale-label-medium">{part.fileName || "File"}</span>
+            <span class="md-typescale-label-medium">{part.fileName || "Dosya"}</span>
           </div>
         );
 
@@ -370,7 +372,7 @@ export default function ChatView() {
           <div class="search-grounding">
             <div class="search-grounding-header md-typescale-label-medium">
               <md-icon>travel_explore</md-icon>
-              Sources
+              Kaynaklar
             </div>
             <div class="search-sources">
               <For each={part.sources}>
@@ -406,7 +408,7 @@ export default function ChatView() {
           <div class="exec-code-block">
             <div class="exec-code-header md-typescale-label-small">
               <md-icon>terminal</md-icon>
-              <span>{part.language || "Code"}</span>
+              <span>{part.language || "Kod"}</span>
             </div>
             <pre class="exec-code-pre"><code>{part.code}</code></pre>
           </div>
@@ -419,10 +421,10 @@ export default function ChatView() {
               <md-icon>{part.outcome === "OUTCOME_OK" ? "check_circle" : "error_outline"}</md-icon>
               <span>
                 {part.outcome === "OUTCOME_OK"
-                  ? "Output"
+                  ? "Çıktı"
                   : part.outcome === "OUTCOME_DEADLINE_EXCEEDED"
-                  ? "Timed Out"
-                  : "Error"}
+                  ? "Zaman aşımı"
+                  : "Hata"}
               </span>
             </div>
             <Show when={part.output}>
@@ -446,7 +448,7 @@ export default function ChatView() {
 
   const formatTime = (ts: number) => {
     const d = new Date(ts);
-    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    return d.toLocaleTimeString("tr-TR", { hour: "numeric", minute: "2-digit" });
   };
 
   // === Snackbar ===
@@ -506,7 +508,7 @@ export default function ChatView() {
         if (!alreadyGranted) {
           const granted = await AndroidFs.requestPublicFilesPermission();
           if (!granted) {
-            showSnackbar("Storage permission denied");
+            showSnackbar("Depolama izni reddedildi");
             return;
           }
         }
@@ -530,10 +532,10 @@ export default function ChatView() {
         if (uri != null) {
           await AndroidFs.removeFile(uri).catch(() => {});
         }
-        showSnackbar(`Could not save ${filename}`);
+        showSnackbar(`${filename} kaydedilemedi`);
         return;
       }
-      showSnackbar(`${filename} saved to Downloads`);
+      showSnackbar(`${filename} İndirilenler klasörüne kaydedildi`);
       return;
     }
 
@@ -541,7 +543,7 @@ export default function ChatView() {
       try {
         const { writeFile, BaseDirectory } = await import("@tauri-apps/plugin-fs");
         await writeFile(filename, bytes, { baseDir: BaseDirectory.Download });
-        showSnackbar(`${filename} saved to Downloads`);
+        showSnackbar(`${filename} İndirilenler klasörüne kaydedildi`);
         return;
       } catch (err) {
         // Fall back to browser download on desktop.
@@ -559,7 +561,7 @@ export default function ChatView() {
     anchor.click();
     document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
-    showSnackbar(`${filename} downloaded`);
+    showSnackbar(`${filename} indirildi`);
   };
 
   // Resubmit the message unchanged. Creates a new branch like edit+submit.
@@ -685,7 +687,7 @@ export default function ChatView() {
               </md-icon-button>
             </Show>
             <Show when={isUser && !isStreaming()}>
-              <md-icon-button class="action-btn" type="button" aria-label="Regenerate" onClick={() => regenerateUserMessage(msg)}>
+              <md-icon-button class="action-btn" type="button" aria-label="Yeniden oluştur" onClick={() => regenerateUserMessage(msg)}>
                 <md-icon>replay</md-icon>
               </md-icon-button>
             </Show>
@@ -801,7 +803,7 @@ export default function ChatView() {
         <Show when={editingMessageId()}>
           <div class="edit-banner">
             <md-icon class="edit-banner-icon">edit</md-icon>
-            <span class="md-typescale-label-medium">Editing message</span>
+            <span class="md-typescale-label-medium">Mesaj düzenleniyor</span>
             <md-icon-button class="edit-banner-close" type="button" onClick={() => cancelEdit()}>
               <md-icon>close</md-icon>
             </md-icon-button>
@@ -813,7 +815,7 @@ export default function ChatView() {
             <textarea
               ref={inputRef}
               rows={1}
-              placeholder={editingMessageId() ? "Edit your message..." : "Message Lumi AI..."}
+              placeholder={editingMessageId() ? "Mesajınızı düzenleyin..." : "DarknesAI'ye yazın..."}
               class="chat-input"
               onKeyDown={handleKeyDown}
               disabled={isViewingActiveStream()}
@@ -829,7 +831,7 @@ export default function ChatView() {
           {/* Attach button */}
           <md-icon-button
             type="button"
-            aria-label="Attach files"
+            aria-label="Dosya ekle"
             onClick={() => fileInputRef?.click()}
             disabled={isViewingActiveStream()}
           >
@@ -845,10 +847,10 @@ export default function ChatView() {
           />
 
           {/* Tools button */}
-          <div class="toolbar-menu-anchor">
+          <div class="toolbar-menu-anchor" style={{ display: isExternalModel(selectedModel()) ? "none" : "" }}>
             <md-icon-button
               type="button"
-              aria-label="Tools"
+              aria-label="Araçlar"
               onClick={() => setToolsMenuOpen(!toolsMenuOpen())}
               class={activeToolCount() > 0 ? "tools-active" : ""}
             >
@@ -859,10 +861,10 @@ export default function ChatView() {
             </Show>
             <Show when={toolsMenuOpen()}>
               <div class="toolbar-popup tools-popup" onClick={(e) => e.stopPropagation()}>
-                <div class="popup-header md-typescale-title-small">Tools</div>
+                <div class="popup-header md-typescale-title-small">Araçlar</div>
                 <label class="tool-toggle">
                   <md-icon>travel_explore</md-icon>
-                  <span>Google Search</span>
+                  <span>Google Arama</span>
                   <input
                     type="checkbox"
                     checked={searchEnabled()}
@@ -876,7 +878,7 @@ export default function ChatView() {
                 <Show when={modelSupportsUrlContext(selectedModel())}>
                   <label class="tool-toggle">
                     <md-icon>link</md-icon>
-                    <span>URL Context</span>
+                    <span>Bağlantı Okuma</span>
                     <input
                       type="checkbox"
                       checked={urlContextEnabled()}
@@ -890,7 +892,7 @@ export default function ChatView() {
                 <Show when={modelSupportsCodeExecution(selectedModel())}>
                   <label class="tool-toggle">
                     <md-icon>code</md-icon>
-                    <span>Code Execution</span>
+                    <span>Kod Çalıştırma</span>
                     <input
                       type="checkbox"
                       checked={codeExecutionEnabled()}
@@ -910,7 +912,7 @@ export default function ChatView() {
           <div class="toolbar-menu-anchor">
             <md-icon-button
               type="button"
-              aria-label="Custom Instructions"
+              aria-label="Özel Talimatlar"
               onClick={() => { setInstructionsMenuOpen(!instructionsMenuOpen()); setEditingInstruction(null); }}
               class={activeInstructionCount() > 0 ? "tools-active" : ""}
             >
@@ -922,11 +924,11 @@ export default function ChatView() {
             <Show when={instructionsMenuOpen()}>
               <div class="toolbar-popup instructions-popup" onClick={(e) => e.stopPropagation()}>
                 <div class="popup-header md-typescale-title-small">
-                  <span>Custom Instructions</span>
+                  <span>Özel Talimatlar</span>
                   <button
                     type="button"
                     class="icon-btn"
-                    aria-label="Add instruction"
+                    aria-label="Talimat ekle"
                     onClick={() => setEditingInstruction({ name: "", content: "" })}
                   >
                     <md-icon>add</md-icon>
@@ -939,20 +941,20 @@ export default function ChatView() {
                     <input
                       type="text"
                       class="instruction-editor-name"
-                      placeholder="Instruction name"
+                      placeholder="Talimat adı"
                       value={editingInstruction()!.name}
                       onInput={(e) => setEditingInstruction({ ...editingInstruction()!, name: e.currentTarget.value })}
                     />
                     <textarea
                       class="instruction-editor-content"
-                      placeholder="Instruction content..."
+                      placeholder="Talimat metni..."
                       rows={4}
                       value={editingInstruction()!.content}
                       onInput={(e) => setEditingInstruction({ ...editingInstruction()!, content: e.currentTarget.value })}
                     />
                     <div class="instruction-editor-actions">
-                      <button type="button" class="text-btn" onClick={handleInstructionCancel}>Cancel</button>
-                      <button type="button" class="tonal-btn" onClick={handleInstructionSave}>Save</button>
+                      <button type="button" class="text-btn" onClick={handleInstructionCancel}>Vazgeç</button>
+                      <button type="button" class="tonal-btn" onClick={handleInstructionSave}>Kaydet</button>
                     </div>
                   </div>
                 </Show>
@@ -982,7 +984,7 @@ export default function ChatView() {
                           <button
                             type="button"
                             class="icon-btn icon-btn-sm"
-                            aria-label="Edit"
+                            aria-label="Düzenle"
                             onClick={() => setEditingInstruction({ id: instruction.id, name: instruction.name, content: instruction.content })}
                           >
                             <md-icon>edit</md-icon>
@@ -990,7 +992,7 @@ export default function ChatView() {
                           <button
                             type="button"
                             class="icon-btn icon-btn-sm"
-                            aria-label="Delete"
+                            aria-label="Sil"
                             onClick={() => deleteCustomInstruction(instruction.id)}
                           >
                             <md-icon>delete</md-icon>
@@ -1003,7 +1005,7 @@ export default function ChatView() {
 
                 <Show when={customInstructions.length === 0 && !editingInstruction()}>
                   <div class="instruction-empty md-typescale-body-small">
-                    No custom instructions yet. Add one to customize AI behavior.
+                    Henüz özel talimat yok. Yapay zekanın davranışını ayarlamak için ekleyin.
                   </div>
                 </Show>
               </div>
@@ -1024,13 +1026,13 @@ export default function ChatView() {
               </button>
               <Show when={thinkingMenuOpen()}>
                 <div class="toolbar-popup thinking-popup" onClick={(e) => e.stopPropagation()}>
-                  <div class="popup-header md-typescale-title-small">Thinking</div>
+                  <div class="popup-header md-typescale-title-small">Düşünme</div>
 
                   {/* Hide enable toggle for models that always think (e.g. Gemini 3 Pro) */}
                   <Show when={!modelAlwaysThinking(selectedModel())}>
                     <label class="tool-toggle">
                       <md-icon>psychology</md-icon>
-                      <span>Enable Thinking</span>
+                      <span>Düşünmeyi Aç</span>
                       <input
                         type="checkbox"
                         checked={thinkingEnabled()}
@@ -1045,7 +1047,7 @@ export default function ChatView() {
                   {/* Level selector (always visible for alwaysThinking, conditional for others) */}
                   <Show when={usesLevelBasedThinking(selectedModel()) && (modelAlwaysThinking(selectedModel()) || thinkingEnabled())}>
                     <div class="thinking-levels">
-                      <div class="md-typescale-label-small thinking-levels-label">Thinking Level</div>
+                      <div class="md-typescale-label-small thinking-levels-label">Düşünme Düzeyi</div>
                       <div class="thinking-level-options">
                         <For each={getModelThinkingLevels(selectedModel())}>
                           {(lvl) => (
@@ -1054,7 +1056,7 @@ export default function ChatView() {
                               class={`thinking-level-btn ${thinkingLevel() === lvl ? "selected" : ""}`}
                               onClick={() => setThinkingLevel(lvl as "low" | "medium" | "high")}
                             >
-                              {lvl.charAt(0).toUpperCase() + lvl.slice(1)}
+                              {LEVEL_NAMES[lvl] ?? lvl}
                             </button>
                           )}
                         </For>
@@ -1082,7 +1084,10 @@ export default function ChatView() {
             </button>
             <Show when={modelMenuOpen()}>
               <div class="toolbar-popup model-popup" onClick={(e) => e.stopPropagation()}>
-                <For each={AVAILABLE_MODELS}>
+                <For each={[
+                  ...AVAILABLE_MODELS.map((m) => ({ id: m.id, name: m.name })),
+                  ...providers.flatMap((p) => p.models.map((m) => ({ id: externalModelId(p.id, m), name: `${m} · ${p.name}` }))),
+                ]}>
                   {(model) => (
                     <button
                       type="button"
@@ -1111,7 +1116,7 @@ export default function ChatView() {
           {/* Send / Stop button */}
           <md-filled-tonal-icon-button
             type="button"
-            aria-label={isViewingActiveStream() ? "Stop generating" : "Send message"}
+            aria-label={isViewingActiveStream() ? "Durdur" : "Gönder"}
             disabled={(isStreaming() && !isViewingActiveStream()) || hasPendingUploads()}
             class={`send-button ${isViewingActiveStream() ? "is-stop" : ""}`}
             onClick={() => isViewingActiveStream() ? stopStreaming() : doSubmit()}
@@ -1126,15 +1131,15 @@ export default function ChatView() {
   return (
     <div class="chat-view">
       <div class="chat-topbar">
-        <md-icon-button class="sidebar-toggle" type="button" aria-label="Toggle sidebar" onClick={() => setSidebarOpen((prev) => !prev)}>
+        <md-icon-button class="sidebar-toggle" type="button" aria-label="Kenar çubuğu" onClick={() => setSidebarOpen((prev) => !prev)}>
           <md-icon>{sidebarOpen() ? "menu_open" : "menu"}</md-icon>
         </md-icon-button>
         <span class="md-typescale-title-medium chat-topbar-title">
-          {activeConversation()?.title || "Lumi AI"}
+          {activeConversation()?.title || "DarknesAI"}
         </span>
         <div class="topbar-spacer" />
         <Show when={activeConversationId()}>
-          <md-icon-button type="button" aria-label="New chat" onClick={() => selectConversation(null)}>
+          <md-icon-button type="button" aria-label="Yeni sohbet" onClick={() => selectConversation(null)}>
             <md-icon>edit_square</md-icon>
           </md-icon-button>
         </Show>
@@ -1166,7 +1171,7 @@ export default function ChatView() {
                   <details class="message-thinking" open>
                     <summary class="md-typescale-label-medium thinking-label">
                       <md-icon class="thinking-icon">psychology</md-icon>
-                      Thinking...
+                      Düşünüyor...
                     </summary>
                     <div class="thinking-content md-typescale-body-small message-text" innerHTML={renderMarkdown(streamingThinking())} />
                   </details>
@@ -1177,7 +1182,7 @@ export default function ChatView() {
                       <div class="exec-code-block">
                         <div class="exec-code-header md-typescale-label-small">
                           <md-icon>terminal</md-icon>
-                          <span>{block.language || "Code"}</span>
+                          <span>{block.language || "Kod"}</span>
                         </div>
                         <pre class="exec-code-pre"><code>{block.code}</code></pre>
                       </div>
@@ -1192,10 +1197,10 @@ export default function ChatView() {
                           <md-icon>{result.outcome === "OUTCOME_OK" ? "check_circle" : "error_outline"}</md-icon>
                           <span>
                             {result.outcome === "OUTCOME_OK"
-                              ? "Output"
+                              ? "Çıktı"
                               : result.outcome === "OUTCOME_DEADLINE_EXCEEDED"
-                              ? "Timed Out"
-                              : "Error"}
+                              ? "Zaman aşımı"
+                              : "Hata"}
                           </span>
                         </div>
                         <Show when={result.output}>
@@ -1209,12 +1214,12 @@ export default function ChatView() {
                   <For each={streamingImages}>
                     {(img) => (
                       <div class="message-image-container">
-                        <img src={`data:${img.mimeType};base64,${img.data}`} alt="Generated" class="message-image" />
+                        <img src={`data:${img.mimeType};base64,${img.data}`} alt="Üretilen görsel" class="message-image" />
                         <div class="image-overlay-actions">
                           <button
                             class="image-download-btn"
                             type="button"
-                            aria-label="Download image"
+                            aria-label="Görseli indir"
                             onClick={() => downloadInlineImage(img.mimeType, img.data)}
                           >
                             <md-icon>download</md-icon>

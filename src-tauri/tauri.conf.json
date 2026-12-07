@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Lumi AI",
+  "productName": "DarknesAI",
   "version": "3.5.0",
   "identifier": "io.github.iamlooper.lumiai",
   "build": {

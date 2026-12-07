@@ -3,6 +3,9 @@ import type { GenerateContentConfig, Content, Part, Tool } from "@google/genai";
 import { getApiKey } from "../auth/apikey";
 import { isTauri, isMobile } from "../platform";
 import { LUMI_SYSTEM_INSTRUCTION } from "../auth/constants";
+import { loadMcpTools, runMcpTool } from "./mcp";
+import { streamExternalChat } from "./providers";
+import { isExternalModel } from "../stores/connections";
 import type {
   GeminiContent,
   GeminiGenerationConfig,
@@ -55,7 +58,7 @@ async function getClient(): Promise<GoogleGenAI> {
 
   const apiKey = await getApiKey();
   if (!apiKey) {
-    throw new Error("No API key configured. Please add your Gemini API key in Settings.");
+    throw new Error("Gemini API anahtarı yok. Lütfen ayarlardan ekleyin.");
   }
 
   if (!_client || _clientKey !== apiKey) {
@@ -275,16 +278,16 @@ export interface StreamCallbacks {
  */
 function httpCodeToFriendlyMessage(code: number): string {
   switch (code) {
-    case 400: return "The request was invalid. Check your message and try again.";
-    case 401: return "Invalid API key. Please check your key in Settings.";
-    case 403: return "Access denied. Your API key may not have permission to use this model.";
-    case 404: return "The requested model was not found. Please select a different model.";
-    case 429: return "Rate limit reached. Please wait a moment and try again.";
-    case 500: return "The Gemini API encountered an internal error. Please try again.";
-    case 503: return "The Gemini API is temporarily unavailable. Please try again in a moment.";
+    case 400: return "İstek geçersiz. Mesajınızı kontrol edip tekrar deneyin.";
+    case 401: return "Geçersiz API anahtarı. Ayarlardan kontrol edin.";
+    case 403: return "Erişim reddedildi. Anahtarınızın bu modele izni olmayabilir.";
+    case 404: return "Model bulunamadı. Başka bir model seçin.";
+    case 429: return "İstek sınırına ulaşıldı. Biraz bekleyip tekrar deneyin.";
+    case 500: return "Gemini API iç hata verdi. Tekrar deneyin.";
+    case 503: return "Gemini API şu an kullanılamıyor. Biraz sonra tekrar deneyin.";
     default:
-      if (code >= 500) return "The Gemini API is experiencing issues. Please try again.";
-      return `Request failed (${code}). Please try again.`;
+      if (code >= 500) return "Gemini API sorun yaşıyor. Tekrar deneyin.";
+      return `İstek başarısız (${code}). Tekrar deneyin.`;
   }
 }
 
@@ -322,13 +325,13 @@ function friendlyApiError(err: unknown): string {
       }
     } catch { /* message is not JSON */ }
 
-    if (msg.includes("No API key")) return msg;
+    if (msg.includes("API anahtarı yok")) return msg;
     if (
       msg.includes("Failed to fetch") ||
       msg.includes("NetworkError") ||
       msg.toLowerCase().includes("network")
     ) {
-      return "Network error. Please check your internet connection and try again.";
+      return "Ağ hatası. İnternet bağlantınızı kontrol edin.";
     }
     return msg;
   }
@@ -344,6 +347,12 @@ export async function streamChat(
   signal?: AbortSignal,
   tools?: GeminiTool[],
 ): Promise<void> {
+  if (isExternalModel(model)) {
+    const system = systemInstruction ? LUMI_SYSTEM_INSTRUCTION + "\n\n" + systemInstruction : LUMI_SYSTEM_INSTRUCTION;
+    await streamExternalChat(model, contents, system, callbacks, signal);
+    return;
+  }
+
   let client: GoogleGenAI;
   try {
     client = await getClient();
@@ -358,14 +367,30 @@ export async function streamChat(
   const sdkConfig = toSdkConfig(generationConfig, systemInstruction, signal, tools);
 
   try {
+    // MCP araçları yalnızca Google'ın yerleşik araçları kapalıyken eklenir; API ikisini birlikte her modelde kabul etmez.
+    const mcp = tools?.length ? { tools: [], errors: [] as string[] } : await loadMcpTools(signal);
+    if (mcp.errors.length) callbacks.onThinking?.(`MCP bağlantı hatası: ${mcp.errors.join("; ")}\n`);
+    if (mcp.tools.length) {
+      sdkConfig.tools = [{
+        functionDeclarations: mcp.tools.map((t) => ({
+          name: t.name,
+          description: t.description,
+          parametersJsonSchema: t.inputSchema,
+        })),
+      }];
+    }
+
+    for (let round = 0; round < 8; round++) {
     const stream = client.models.generateContentStream({
       model,
       contents: sdkContents,
       config: sdkConfig,
     });
+    const modelParts: Part[] = [];
 
     for await (const chunk of await stream) {
       const parts: Part[] = chunk.candidates?.[0]?.content?.parts ?? [];
+      modelParts.push(...parts);
 
       for (const part of parts) {
         if (part.thought && part.text) {
@@ -387,7 +412,7 @@ export async function streamChat(
             mimeType: part.inlineData.mimeType ?? "",
             data: part.inlineData.data,
           });
-        } else if (part.functionCall) {
+        } else if (part.functionCall && !mcp.tools.length) {
           callbacks.onFunctionCall?.({
             name: part.functionCall.name ?? "",
             args: (part.functionCall.args ?? {}) as Record<string, unknown>,
@@ -408,6 +433,18 @@ export async function streamChat(
           thoughtsTokens: (usage as { thoughtsTokenCount?: number }).thoughtsTokenCount,
         });
       }
+    }
+
+    const calls = mcp.tools.length ? modelParts.filter((p) => p.functionCall) : [];
+    if (calls.length === 0 || signal?.aborted) break;
+    const responses: Part[] = [];
+    for (const { functionCall } of calls) {
+      const name = functionCall!.name ?? "";
+      callbacks.onText?.(`\n\n> 🔧 MCP aracı: \`${name.replace(/^m\d+_/, "")}\`\n\n`);
+      const output = await runMcpTool(mcp.tools, name, (functionCall!.args ?? {}) as Record<string, unknown>);
+      responses.push({ functionResponse: { name, id: functionCall!.id, response: { output } } });
+    }
+    sdkContents.push({ role: "model", parts: modelParts }, { role: "user", parts: responses });
     }
   } catch (err) {
     // Treat SDK AbortError as a clean stop, not an error.
@@ -436,6 +473,17 @@ export async function sendChat(
   parts: GeminiContentPart[];
   usage?: { promptTokens: number; outputTokens: number; totalTokens: number };
 }> {
+  if (isExternalModel(model)) {
+    let text = "";
+    let error = "";
+    await streamExternalChat(model, contents, "Kısa ve net yanıt ver.", {
+      onText: (t) => { text += t; },
+      onError: (e) => { error = e; },
+    });
+    if (error) throw new Error(error);
+    return { parts: [{ text }] };
+  }
+
   const client = await getClient();
 
   const sdkContents = toSdkContents(contents);
