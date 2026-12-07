@@ -14,15 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
+        id: java
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
-      - uses: android-actions/setup-android@v3
       - uses: dtolnay/rust-toolchain@stable
+        id: rust
         with:
           targets: aarch64-linux-android
       - uses: oven-sh/setup-bun@v2
+        id: bun
 
       - name: Derle (arm64, imzasız)
         id: build
@@ -30,7 +31,7 @@ jobs:
           set -o pipefail
           mkdir -p out
           {
-            sdkmanager --install "ndk;29.0.14206865"
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;29.0.14206865" > /dev/null || true
             export NDK_HOME="$ANDROID_HOME/ndk/29.0.14206865"
             export ANDROID_NDK_HOME="$NDK_HOME"
             export CARGO_HOME="$HOME/.cargo"
@@ -46,7 +47,7 @@ jobs:
           tail -n 300 build.log > out/build.log || true
           apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*arm64*.apk' | head -1 || true)
           if [ -n "$apk" ]; then cp "$apk" out/DarknesAI-unsigned.apk; fi
-          echo "$GITHUB_SHA ${{ steps.build.outcome }}" > out/status.txt
+          echo "$GITHUB_SHA build=${{ steps.build.outcome }} java=${{ steps.java.outcome }} rust=${{ steps.rust.outcome }} bun=${{ steps.bun.outcome }}" > out/status.txt
           cd out
           git init -q -b ci-output
           git config user.name github-actions
