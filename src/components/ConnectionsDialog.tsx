@@ -7,13 +7,19 @@ import {
 import { fetchModels } from "../lib/api/providers";
 import { testMcpServer } from "../lib/api/mcp";
 import { LOGOS, logo, selectLogo } from "../lib/stores/logo";
+import { apiKey, openApiKeyDialog } from "../lib/stores/auth";
 import "./ConnectionsDialog.css";
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 const validUrl = (url: string) => /^https:\/\/.+|^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url);
 const URL_ERROR = "Adres https:// ile başlamalı (yalnızca 127.0.0.1 ve localhost için http olur).";
 
-export default function ConnectionsDialog(props: { onClose: () => void }) {
+export default function ConnectionsDialog(props: {
+  onClose: () => void;
+  // Yalnızca menüden açıldığında verilir; ilk açılış ekranında bu bölümler gizlenir.
+  onAbout?: () => void;
+  onDeleteAll?: () => void;
+}) {
   const [provider, setProvider] = createSignal<Provider | null>(null);
   const [modelText, setModelText] = createSignal("");
   const [server, setServer] = createSignal<McpServer | null>(null);
@@ -70,6 +76,16 @@ export default function ConnectionsDialog(props: { onClose: () => void }) {
       <div class="conn-backdrop" onClick={props.onClose}>
         <div class="conn-dialog" onClick={(e) => e.stopPropagation()}>
           <h2 class="md-typescale-headline-small">Ayarlar</h2>
+
+          <Show when={props.onAbout}>
+            <h3 class="md-typescale-title-small">Gemini</h3>
+            <div class="conn-row">
+              <span>{apiKey() ? "Gemini anahtarı kayıtlı" : "Gemini anahtarı yok"}</span>
+              <button type="button" onClick={() => { props.onClose(); openApiKeyDialog(); }}>
+                {apiKey() ? "Değiştir" : "Ekle"}
+              </button>
+            </div>
+          </Show>
 
           <h3 class="md-typescale-title-small">Logo ve uygulama simgesi</h3>
           <div class="conn-logos">
@@ -152,6 +168,13 @@ export default function ConnectionsDialog(props: { onClose: () => void }) {
           </Show>
 
           <Show when={status()}><p class="conn-status">{status()}</p></Show>
+          <Show when={props.onAbout}>
+            <h3 class="md-typescale-title-small">Genel</h3>
+            <div class="conn-chips">
+              <button type="button" onClick={() => props.onAbout!()}>Hakkında</button>
+              <button type="button" class="conn-danger" onClick={() => props.onDeleteAll!()}>Tüm sohbetleri sil</button>
+            </div>
+          </Show>
           <div class="conn-chips conn-footer"><button type="button" onClick={props.onClose}>Kapat</button></div>
         </div>
       </div>

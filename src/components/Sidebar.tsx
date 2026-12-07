@@ -17,7 +17,6 @@ import {
   streamingConvIds,
 } from "../lib/stores/chat";
 import type { Conversation } from "../lib/db";
-import { apiKey, openApiKeyDialog } from "../lib/stores/auth";
 import { setSidebarOpen } from "../App";
 import { platformOpenUrl } from "../lib/platform";
 import ConnectionsDialog from "./ConnectionsDialog";
@@ -71,6 +70,17 @@ export default function Sidebar() {
       if (c.pinned) return false;
       return !q || c.title.toLowerCase().includes(q);
     });
+  });
+
+  const monthGroups = createMemo(() => {
+    const groups: { label: string; items: Conversation[] }[] = [];
+    for (const conv of [...regularConversations()].sort((a, b) => b.updatedAt - a.updatedAt)) {
+      const label = new Date(conv.updatedAt).toLocaleDateString("tr-TR", { month: "short", year: "numeric" });
+      const last = groups[groups.length - 1];
+      if (last?.label === label) last.items.push(conv);
+      else groups.push({ label, items: [conv] });
+    }
+    return groups;
   });
 
   const archivedConversations = createMemo(() => {
@@ -177,9 +187,9 @@ export default function Sidebar() {
         >
           <Show when={isSelectMode()} fallback={
             <Show when={isConvStreaming()} fallback={
-              <md-icon class="conv-icon">
-                {conv.pinned ? "push_pin" : "chat_bubble_outline"}
-              </md-icon>
+              <Show when={conv.pinned}>
+                <md-icon class="conv-icon">push_pin</md-icon>
+              </Show>
             }>
               <div class="conv-spinner" />
             </Show>
@@ -249,15 +259,7 @@ export default function Sidebar() {
     <>
     <aside class="sidebar">
       <Show when={isSelectMode()} fallback={
-        <div class="sidebar-header">
-          <div class="sidebar-brand">
-            <div class="brand-icon lumi-logo" />
-            <span class="md-typescale-title-medium">DarknesAI</span>
-          </div>
-          <md-icon-button type="button" aria-label="Yeni sohbet" onClick={handleNewChat}>
-            <md-icon>edit_square</md-icon>
-          </md-icon-button>
-        </div>
+        <></>
       }>
         <div class="sidebar-header select-toolbar">
           <div class="select-toolbar-info">
@@ -288,6 +290,7 @@ export default function Sidebar() {
         </div>
       </Show>
 
+      <div class="sidebar-top">
       <div class="sidebar-search">
         <md-icon class="search-icon">search</md-icon>
         <input
@@ -302,6 +305,10 @@ export default function Sidebar() {
             <md-icon>close</md-icon>
           </md-icon-button>
         </Show>
+      </div>
+        <md-icon-button type="button" aria-label="Yeni sohbet" onClick={handleNewChat}>
+          <md-icon>edit_square</md-icon>
+        </md-icon-button>
       </div>
 
       <div class="sidebar-conversations">
@@ -319,11 +326,15 @@ export default function Sidebar() {
             <For each={pinnedConversations()}>{(conv) => renderConvItem(conv)}</For>
           </Show>
 
-          {/* Regular Chats */}
-          <Show when={regularConversations().length > 0}>
-            <div class="sidebar-section-label md-typescale-label-medium">Sohbetler</div>
-            <For each={regularConversations()}>{(conv) => renderConvItem(conv)}</For>
-          </Show>
+          {/* Aylara göre sohbetler */}
+          <For each={monthGroups()}>
+            {(group) => (
+              <>
+                <div class="sidebar-section-label md-typescale-label-medium">{group.label}</div>
+                <For each={group.items}>{(conv) => renderConvItem(conv)}</For>
+              </>
+            )}
+          </For>
 
           {/* Archived Section */}
           <Show when={archivedConversations().length > 0}>
@@ -340,36 +351,12 @@ export default function Sidebar() {
       </div>
 
       <div class="sidebar-footer">
-        <md-divider></md-divider>
-        <div class="sidebar-footer-actions">
-          <button class="footer-action-item" onClick={() => setConnectionsOpen(true)}>
-            <md-icon>hub</md-icon>
-            <span>Ayarlar (AI, MCP, Logo)</span>
-          </button>
-          <button class="footer-action-item" onClick={() => setAboutOpen(true)}>
-            <md-icon>info</md-icon>
-            <span>Hakkında</span>
-          </button>
-          <Show when={conversations.length > 0}>
-            <button class="footer-action-item footer-action-danger" onClick={() => setDeleteAllConfirm(true)}>
-              <md-icon>delete_sweep</md-icon>
-              <span>Tüm sohbetleri sil</span>
-            </button>
-          </Show>
-        </div>
-        <md-divider></md-divider>
         <div class="sidebar-account">
           <div class="account-info">
-            <md-icon class="account-icon">key</md-icon>
-            <span class="md-typescale-body-medium account-email">
-              {apiKey() ? "Gemini anahtarı kayıtlı" : "Gemini anahtarı yok"}
-            </span>
+            <span class="account-avatar">D</span>
+            <span class="account-name">Darknes Lord</span>
           </div>
-          <md-icon-button
-            type="button"
-            aria-label="API anahtarını yönet"
-            onClick={openApiKeyDialog}
-          >
+          <md-icon-button type="button" aria-label="Ayarlar" onClick={() => setConnectionsOpen(true)}>
             <md-icon>settings</md-icon>
           </md-icon-button>
         </div>
@@ -464,7 +451,11 @@ export default function Sidebar() {
     </Show>
 
     <Show when={connectionsOpen()}>
-      <ConnectionsDialog onClose={() => setConnectionsOpen(false)} />
+      <ConnectionsDialog
+        onClose={() => setConnectionsOpen(false)}
+        onAbout={() => { setConnectionsOpen(false); setAboutOpen(true); }}
+        onDeleteAll={() => { setConnectionsOpen(false); setDeleteAllConfirm(true); }}
+      />
     </Show>
 
     {/* About Dialog */}
