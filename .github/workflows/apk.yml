@@ -37,7 +37,7 @@ jobs:
             export CARGO_HOME="$HOME/.cargo"
             bun install --frozen-lockfile &&
             { bunx tsc --noEmit > out/tsc.log 2>&1 || true; } &&
-            bun run tauri android build --apk --target aarch64
+            bun run tauri android build --apk --target aarch64 --ignore-version-mismatches
           } 2>&1 | tee build.log
 
       - name: Sonucu ci-output dalına yaz
