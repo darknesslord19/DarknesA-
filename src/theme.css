@@ -179,7 +179,7 @@ img, a {
 
 /* === Brand Logo Mask === */
 .lumi-logo {
-  background: url('./assets/logo.png') center / contain no-repeat !important;
+  background: var(--app-logo) center / contain no-repeat !important;
 }
 
 /* === Expressive Animation Tokens === */

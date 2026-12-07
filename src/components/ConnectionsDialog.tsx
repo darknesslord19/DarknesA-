@@ -6,6 +6,7 @@ import {
 } from "../lib/stores/connections";
 import { fetchModels } from "../lib/api/providers";
 import { testMcpServer } from "../lib/api/mcp";
+import { LOGOS, logo, selectLogo } from "../lib/stores/logo";
 import "./ConnectionsDialog.css";
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
@@ -68,7 +69,20 @@ export default function ConnectionsDialog(props: { onClose: () => void }) {
     <Portal>
       <div class="conn-backdrop" onClick={props.onClose}>
         <div class="conn-dialog" onClick={(e) => e.stopPropagation()}>
-          <h2 class="md-typescale-headline-small">Bağlantılar</h2>
+          <h2 class="md-typescale-headline-small">Ayarlar</h2>
+
+          <h3 class="md-typescale-title-small">Logo ve uygulama simgesi</h3>
+          <div class="conn-logos">
+            <For each={LOGOS}>
+              {(item) => (
+                <button type="button" classList={{ "conn-logo": true, selected: logo() === item.id }} onClick={() => selectLogo(item.id)}>
+                  <img src={item.url} alt="" />
+                  {item.name}
+                </button>
+              )}
+            </For>
+          </div>
+          <p class="conn-note">Ana ekran simgesinin değişmesi birkaç saniye sürebilir. Bazı telefonlar kısayolu kaldırır; uygulama listesinden tekrar ekleyin.</p>
 
           <h3 class="md-typescale-title-small">Yapay zeka servisleri</h3>
           <For each={providers}>

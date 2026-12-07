@@ -344,7 +344,7 @@ export default function Sidebar() {
         <div class="sidebar-footer-actions">
           <button class="footer-action-item" onClick={() => setConnectionsOpen(true)}>
             <md-icon>hub</md-icon>
-            <span>Bağlantılar (AI ve MCP)</span>
+            <span>Ayarlar (AI, MCP, Logo)</span>
           </button>
           <button class="footer-action-item" onClick={() => setAboutOpen(true)}>
             <md-icon>info</md-icon>
