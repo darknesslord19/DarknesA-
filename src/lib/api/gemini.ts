@@ -284,7 +284,7 @@ function httpCodeToFriendlyMessage(code: number): string {
     case 404: return "Model bulunamadı. Başka bir model seçin.";
     case 429: return "İstek sınırına ulaşıldı. Biraz bekleyip tekrar deneyin.";
     case 500: return "Gemini API iç hata verdi. Tekrar deneyin.";
-    case 503: return "Gemini API şu an kullanılamıyor. Biraz sonra tekrar deneyin.";
+    case 503: return "Google sunucuları şu an yoğun. Biraz sonra tekrar deneyin veya başka bir model seçin.";
     default:
       if (code >= 500) return "Gemini API sorun yaşıyor. Tekrar deneyin.";
       return `İstek başarısız (${code}). Tekrar deneyin.`;
@@ -307,7 +307,12 @@ function googleDetail(msg: string): string {
   if (start < 0) return "";
   try {
     const body = JSON.parse(msg.slice(start)) as { error?: { message?: string } };
-    return body.error?.message ? `\nGoogle: ${body.error.message}` : "";
+    let detail = body.error?.message ?? "";
+    // SDK bazen asıl gövdeyi message alanının içine metin olarak koyar.
+    try {
+      detail = (JSON.parse(detail) as { error?: { message?: string } }).error?.message ?? detail;
+    } catch { /* düz metin */ }
+    return detail ? `\nGoogle: ${detail}` : "";
   } catch {
     return "";
   }
@@ -348,6 +353,33 @@ function friendlyApiError(err: unknown): string {
     return msg;
   }
   return String(err);
+}
+
+// Yoğunluk (503) gibi geçici hatalarda yeniden dener, sonra yedek modele geçer.
+const FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+
+async function openStream(
+  client: GoogleGenAI,
+  request: { model: string; contents: Content[]; config: GenerateContentConfig },
+  notify: (text: string) => void,
+  signal?: AbortSignal,
+) {
+  const attempts = [request.model, request.model, ...FALLBACK_MODELS.filter((m) => m !== request.model)];
+  let lastError: unknown;
+  for (let i = 0; i < attempts.length; i++) {
+    try {
+      const stream = await client.models.generateContentStream({ ...request, model: attempts[i] });
+      if (attempts[i] !== request.model) notify(`${request.model} yoğun olduğu için ${attempts[i]} ile yanıtlandı.\n`);
+      return stream;
+    } catch (err) {
+      lastError = err;
+      const status = (err as { status?: number }).status;
+      if (signal?.aborted || (status !== 500 && status !== 503)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 1500 * (i + 1)));
+      if (signal?.aborted) throw err;
+    }
+  }
+  throw lastError;
 }
 
 export async function streamChat(
@@ -393,14 +425,15 @@ export async function streamChat(
     }
 
     for (let round = 0; round < 8; round++) {
-    const stream = client.models.generateContentStream({
-      model,
-      contents: sdkContents,
-      config: sdkConfig,
-    });
+    const stream = await openStream(
+      client,
+      { model, contents: sdkContents, config: sdkConfig },
+      (text) => callbacks.onThinking?.(text),
+      signal,
+    );
     const modelParts: Part[] = [];
 
-    for await (const chunk of await stream) {
+    for await (const chunk of stream) {
       const parts: Part[] = chunk.candidates?.[0]?.content?.parts ?? [];
       modelParts.push(...parts);
 

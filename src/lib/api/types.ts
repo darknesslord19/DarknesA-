@@ -137,6 +137,30 @@ export interface ModelDefinition {
 
 export const AVAILABLE_MODELS: ModelDefinition[] = [
   {
+    id: "gemini-3.5-flash-lite",
+    name: "Gemini 3.5 Flash Lite",
+    contextWindow: 1048576,
+    maxOutput: 65536,
+    supportsThinking: true,
+    defaultThinkingLevel: "high",
+    thinkingLevels: ["low", "medium", "high"],
+    supportsCodeExecution: true,
+    supportsUrlContext: true,
+  },
+  {
+    id: "gemini-3.8-flash",
+    name: "Gemini 3.8 Flash",
+    contextWindow: 1048576,
+    maxOutput: 65536,
+    supportsThinking: true,
+    // "minimal" düzeyini kabul etmez, bu yüzden düşünme kapatılamaz.
+    alwaysThinking: true,
+    defaultThinkingLevel: "medium",
+    thinkingLevels: ["low", "medium", "high"],
+    supportsCodeExecution: true,
+    supportsUrlContext: true,
+  },
+  {
     id: "gemini-3.1-flash-lite",
     name: "Gemini 3.1 Flash Lite",
     contextWindow: 1048576,
@@ -174,13 +198,13 @@ export const AVAILABLE_MODELS: ModelDefinition[] = [
   },
 ];
 
-export const DEFAULT_MODEL_ID = "gemini-3.1-flash-lite";
+export const DEFAULT_MODEL_ID = "gemini-3.5-flash-lite";
 
 /**
  * Model used for generating conversation titles.
  * Uses the same model as the default chat model (Gemini 3.1 Flash Lite).
  */
-export const TITLE_MODEL = "gemini-3.1-flash-lite";
+export const TITLE_MODEL = "gemini-3.5-flash-lite";
 
 /** Returns true when the model supports the Code Execution tool. */
 export function modelSupportsCodeExecution(modelId: string): boolean {
