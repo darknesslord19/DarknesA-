@@ -63,6 +63,8 @@ function toMessages(contents: GeminiContent[], kind: Provider["kind"]): any[] {
     .filter((m) => m.content.length > 0);
 }
 
+const CUT_NOTE = "\n\n> ⚠️ Yanıt uzunluk sınırına takıldı. Devamı için “devam et” yazın.";
+
 const parseArgs = (json: string): Record<string, unknown> => {
   try { return JSON.parse(json || "{}"); } catch { return {}; }
 };
@@ -102,6 +104,7 @@ async function anthropicChat(
         stopReason = ev.delta?.stop_reason ?? stopReason;
       }
     }
+    if (stopReason === "max_tokens") cb.onText?.(CUT_NOTE);
     if (stopReason !== "tool_use") return;
 
     const results: any[] = [];
@@ -139,6 +142,7 @@ async function openaiChat(
     const calls: { id: string; type: "function"; function: { name: string; arguments: string } }[] = [];
     for await (const ev of readSse(res)) {
       if (ev.error) throw new Error(ev.error.message ?? "Akış hatası");
+      if (ev.choices?.[0]?.finish_reason === "length") cb.onText?.(CUT_NOTE);
       const delta = ev.choices?.[0]?.delta;
       if (!delta) continue;
       const reasoning = delta.reasoning_content ?? delta.reasoning;

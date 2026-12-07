@@ -5,6 +5,7 @@ import { isTauri, isMobile } from "../platform";
 import { LUMI_SYSTEM_INSTRUCTION } from "../auth/constants";
 import { loadMcpTools, runMcpTool } from "./mcp";
 import { streamExternalChat } from "./providers";
+import { CONTINUE_PROMPT, continuationFilter } from "./continuation";
 import { isExternalModel } from "../stores/connections";
 import type {
   GeminiContent,
@@ -424,7 +425,17 @@ export async function streamChat(
       }];
     }
 
-    for (let round = 0; round < 8; round++) {
+    let answer = "";
+    let continuations = 0;
+    let continuing = false;
+
+    for (let round = 0; round < 12; round++) {
+    const filter = continuationFilter(continuing ? answer : "", (text) => {
+      answer += text;
+      callbacks.onText?.(text);
+    });
+    let finishReason: string | undefined;
+    let dropped: unknown;
     const stream = await openStream(
       client,
       { model, contents: sdkContents, config: sdkConfig },
@@ -433,7 +444,9 @@ export async function streamChat(
     );
     const modelParts: Part[] = [];
 
+    try {
     for await (const chunk of stream) {
+      finishReason = chunk.candidates?.[0]?.finishReason ?? finishReason;
       const parts: Part[] = chunk.candidates?.[0]?.content?.parts ?? [];
       modelParts.push(...parts);
 
@@ -451,7 +464,7 @@ export async function streamChat(
             output: part.codeExecutionResult.output ?? "",
           });
         } else if (part.text) {
-          callbacks.onText?.(part.text);
+          filter.push(part.text);
         } else if (part.inlineData?.data) {
           callbacks.onInlineData?.({
             mimeType: part.inlineData.mimeType ?? "",
@@ -479,9 +492,37 @@ export async function streamChat(
         });
       }
     }
+    } catch (err) {
+      // Metin geldikten sonra kopan bağlantı: aşağıda kaldığı yerden devam edilir.
+      if (signal?.aborted || !answer) throw err;
+      dropped = err;
+    }
+    filter.flush();
+    if (signal?.aborted) break;
 
     const calls = mcp.tools.length ? modelParts.filter((p) => p.functionCall) : [];
-    if (calls.length === 0 || signal?.aborted) break;
+    if (calls.length === 0) {
+      if (finishReason === "STOP") break;
+      // Bitiş bilgisi yoksa bağlantı kopmuştur; MAX_TOKENS ise uzunluk sınırı dolmuştur.
+      const resumable = !!answer && (!finishReason || finishReason === "MAX_TOKENS");
+      if (resumable && continuations < 3) {
+        continuations++;
+        continuing = true;
+        if (sdkContents[sdkContents.length - 1]?.parts?.[0]?.text === CONTINUE_PROMPT) sdkContents.splice(-2);
+        sdkContents.push(
+          { role: "model", parts: [{ text: answer }] },
+          { role: "user", parts: [{ text: CONTINUE_PROMPT }] },
+        );
+        callbacks.onThinking?.("Yanıt yarıda kesildi, kaldığı yerden devam ediliyor...\n");
+        continue;
+      }
+      if (finishReason || dropped || answer) {
+        const reason = finishReason ?? "bağlantı koptu";
+        callbacks.onText?.(`\n\n> ⚠️ Yanıt tamamlanmadan kesildi (sebep: ${reason}).`);
+      }
+      break;
+    }
+    continuing = false;
     const responses: Part[] = [];
     for (const { functionCall } of calls) {
       const name = functionCall!.name ?? "";
@@ -497,9 +538,7 @@ export async function streamChat(
       (err instanceof DOMException && err.name === "AbortError") ||
       (err instanceof Error && err.name === "AbortError") ||
       signal?.aborted;
-    const isIncompleteSegment =
-      err instanceof Error && err.message.includes("Incomplete JSON segment");
-    if (!isAbort && !isIncompleteSegment) {
+    if (!isAbort) {
       callbacks.onError?.(friendlyApiError(err));
     }
   } finally {
