@@ -47,6 +47,7 @@ jobs:
           tail -n 300 build.log > out/build.log || true
           apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*arm64*.apk' | head -1 || true)
           if [ -n "$apk" ]; then cp "$apk" out/DarknesAI-unsigned.apk; fi
+          cp src-tauri/Cargo.lock out/ 2>/dev/null || true
           echo "$GITHUB_SHA build=${{ steps.build.outcome }} java=${{ steps.java.outcome }} rust=${{ steps.rust.outcome }} bun=${{ steps.bun.outcome }}" > out/status.txt
           cd out
           git init -q -b ci-output
