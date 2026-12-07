@@ -1,0 +1,17 @@
+name: verify
+on:
+  push:
+    branches: [verify-apk]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          mkdir out
+          { $BT/apksigner verify --verbose --print-certs test.apk; echo "exit=$?"; $BT/zipalign -c -v 4 test.apk | tail -1; $BT/aapt dump badging test.apk | head -8; } > out/result.txt 2>&1 || true
+          cd out && git init -q -b verify-result && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm result
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" verify-result
