@@ -1,0 +1,300 @@
+[1m[92m   Compiling[0m quick-xml v0.42.0
+[1m[92m   Compiling[0m cargo-platform v0.3.3
+[1m[92m   Compiling[0m dyn-clone v1.0.20
+[1m[92m   Compiling[0m foldhash v0.2.0
+[1m[92m   Compiling[0m base64 v0.23.1
+[1m[92m   Compiling[0m same-file v1.0.6
+[1m[92m   Compiling[0m dunce v1.0.5
+[1m[92m   Compiling[0m tauri-utils v2.11.0
+[1m[92m   Compiling[0m plist v1.10.5
+[1m[92m   Compiling[0m walkdir v2.5.1
+[1m[92m   Compiling[0m http v1.6.0
+[1m[92m   Compiling[0m dom_query v0.30.0
+[1m[92m   Compiling[0m cargo_metadata v0.23.1
+[1m[92m   Compiling[0m json-patch v5.0.0
+[1m[92m   Compiling[0m brotli v9.1.5
+[1m[92m   Compiling[0m serde-untagged v0.1.9
+[1m[92m   Compiling[0m infer v0.22.0
+[1m[92m   Compiling[0m urlpattern v0.6.0
+[1m[92m   Compiling[0m serde_with v3.25.0
+[1m[92m   Compiling[0m glob v0.3.4
+[1m[92m   Compiling[0m ctor v1.0.14
+[1m[92m   Compiling[0m pin-project-lite v0.2.19
+[1m[92m   Compiling[0m futures-core v0.3.34
+[1m[92m   Compiling[0m once_cell v1.21.4
+[1m[92m   Compiling[0m tokio-macros v2.7.2
+[1m[92m   Compiling[0m mio v1.2.5
+[1m[92m   Compiling[0m socket2 v0.6.5
+[1m[92m   Compiling[0m find-msvc-tools v0.1.17
+[1m[92m   Compiling[0m rustversion v1.0.23
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m cc v1.13.0
+[1m[92m   Compiling[0m tokio v1.54.1
+[1m[92m   Compiling[0m time-macros v0.2.32
+[1m[92m   Compiling[0m jni-sys-macros v0.4.1
+[1m[92m   Compiling[0m version_check v0.9.5
+[1m[92m   Compiling[0m slab v0.4.12
+[1m[92m   Compiling[0m jni-sys v0.3.1
+[1m[92m   Compiling[0m cookie v0.18.3
+[1m[92m   Compiling[0m jni-sys v0.4.1
+[1m[92m   Compiling[0m tauri-plugin v2.8.0
+[1m[92m   Compiling[0m simd-adler32 v0.3.10
+[1m[92m   Compiling[0m heck v0.5.0
+[1m[92m   Compiling[0m thiserror v1.0.69
+[1m[92m   Compiling[0m http-body v1.1.0
+[1m[92m   Compiling[0m tracing-core v0.1.36
+[1m[92m   Compiling[0m toml_edit v0.25.21+spec-1.1.0
+[1m[92m   Compiling[0m thiserror-impl v1.0.69
+[1m[92m   Compiling[0m typenum v1.20.1
+[1m[92m   Compiling[0m adler2 v2.0.1
+[1m[92m   Compiling[0m crc32fast v1.5.6
+[1m[92m   Compiling[0m httparse v1.10.1
+[1m[92m   Compiling[0m futures-sink v0.3.34
+[1m[92m   Compiling[0m futures-task v0.3.34
+[1m[92m   Compiling[0m hybrid-array v0.4.15
+[1m[92m   Compiling[0m futures-util v0.3.34
+[1m[92m   Compiling[0m tokio-util v0.7.20
+[1m[92m   Compiling[0m tauri v2.13.0
+[1m[92m   Compiling[0m proc-macro-crate v3.5.0
+[1m[92m   Compiling[0m tracing v0.1.44
+[1m[92m   Compiling[0m crossbeam-utils v0.8.23
+[1m[92m   Compiling[0m tower-service v0.3.3
+[1m[92m   Compiling[0m try-lock v0.2.5
+[1m[92m   Compiling[0m atomic-waker v1.1.2
+[1m[92m   Compiling[0m h2 v0.4.21
+[1m[92m   Compiling[0m want v0.3.2
+[1m[92m   Compiling[0m num_enum_derive v0.7.6
+[1m[92m   Compiling[0m miniz_oxide v0.9.1
+[1m[92m   Compiling[0m futures-channel v0.3.34
+[1m[92m   Compiling[0m combine v4.6.9
+[1m[92m   Compiling[0m raw-window-handle v0.6.2
+[1m[92m   Compiling[0m cesu8 v1.1.0
+[1m[92m   Compiling[0m hyper v1.13.0
+[1m[92m   Compiling[0m jni v0.21.1
+[1m[92m   Compiling[0m flate2 v1.1.11
+[1m[92m   Compiling[0m num_enum v0.7.6
+[1m[92m   Compiling[0m crypto-common v0.2.2
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m miniz_oxide v0.8.9
+[1m[92m   Compiling[0m ndk-sys v0.6.0+11769913
+[1m[92m   Compiling[0m fdeflate v0.3.7
+[1m[92m   Compiling[0m ring v0.17.14
+[1m[92m   Compiling[0m sync_wrapper v1.0.3
+[1m[92m   Compiling[0m dpi v0.1.2
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m ipnet v2.12.3
+[1m[92m   Compiling[0m tower-layer v0.3.3
+[1m[92m   Compiling[0m tower v0.5.3
+[1m[92m   Compiling[0m hyper-util v0.1.21
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m ndk v0.9.0
+[1m[92m   Compiling[0m png v0.18.1
+[1m[92m   Compiling[0m crossbeam-channel v0.5.17
+[1m[92m   Compiling[0m tao-macros v0.1.4
+[1m[92m   Compiling[0m cpufeatures v0.3.1
+[1m[92m   Compiling[0m wry v0.58.2
+[1m[92m   Compiling[0m zeroize v1.9.2
+[1m[92m   Compiling[0m byteorder v1.5.1
+[1m[92m   Compiling[0m tauri-runtime v2.13.0
+[1m[92m   Compiling[0m ico v0.6.0
+[1m[92m   Compiling[0m rustls-pki-types v1.16.0
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m tower-http v0.6.11
+[1m[92m   Compiling[0m tauri-plugin-fs v2.5.1
+[1m[92m   Compiling[0m http-body-util v0.1.5
+[1m[92m   Compiling[0m getrandom v0.2.17
+[1m[92m   Compiling[0m untrusted v0.9.0
+[1m[92m   Compiling[0m unic-common v0.9.0
+[1m[92m   Compiling[0m ndk-context v0.1.1
+[1m[92m   Compiling[0m tauri-runtime-wry v2.13.0
+[1m[92m   Compiling[0m getrandom v0.3.4
+[1m[92m   Compiling[0m option-ext v0.2.0
+[1m[92m   Compiling[0m unic-char-range v0.9.0
+[1m[92m   Compiling[0m unic-char-property v0.9.0
+[1m[92m   Compiling[0m dirs-sys v0.5.0
+[1m[92m   Compiling[0m tao v0.38.0
+[1m[92m   Compiling[0m unic-ucd-version v0.9.0
+[1m[92m   Compiling[0m tauri-codegen v2.8.0
+[1m[92m   Compiling[0m serialize-to-javascript-impl v0.1.2
+[1m[92m   Compiling[0m mime v0.3.18
+[1m[92m   Compiling[0m rustls v0.23.48
+[1m[92m   Compiling[0m tauri-macros v2.8.0
+[1m[92m   Compiling[0m serialize-to-javascript v0.1.2
+[1m[92m   Compiling[0m rustls-webpki v0.103.17
+[1m[92m   Compiling[0m unic-ucd-ident v0.9.0
+[1m[92m   Compiling[0m dirs v7.0.0
+[1m[92m   Compiling[0m reqwest v0.13.5
+[1m[92m   Compiling[0m rustc_version v0.4.1
+[1m[92m   Compiling[0m serde_repr v0.1.21
+[1m[92m   Compiling[0m subtle v2.6.1
+[1m[92m   Compiling[0m psl-types v2.0.11
+[1m[92m   Compiling[0m litrs v1.1.0
+[1m[92m   Compiling[0m document-features v0.2.12
+[1m[92m   Compiling[0m publicsuffix v2.3.0
+[1m[92m   Compiling[0m embed-resource v3.0.12
+[1m[92m   Compiling[0m urlpattern v0.3.0
+[1m[92m   Compiling[0m encoding_rs v0.8.44
+[1m[92m   Compiling[0m tauri-plugin-http v2.5.7
+[1m[92m   Compiling[0m tauri-winres v0.3.7
+[1m[92m   Compiling[0m tokio-rustls v0.26.6
+[1m[92m   Compiling[0m webpki-roots v1.0.12
+[1m[92m   Compiling[0m tauri-plugin-opener v2.5.3
+[1m[92m   Compiling[0m tauri-plugin-android-fs v28.1.0
+[1m[92m   Compiling[0m is-docker v0.2.0
+[1m[92m   Compiling[0m cargo_toml v1.0.1
+[1m[92m   Compiling[0m base64 v0.22.1
+[1m[92m   Compiling[0m simdutf8 v0.1.5
+[1m[92m   Compiling[0m ryu v1.0.23
+[1m[92m   Compiling[0m static_vcruntime v3.0.0
+[1m[92m   Compiling[0m multiversion_no_op v1.0.0
+[1m[92m   Compiling[0m tauri-build v2.8.0
+[1m[92m   Compiling[0m serde_urlencoded v0.7.1
+[1m[92m   Compiling[0m is-wsl v0.4.0
+[1m[92m   Compiling[0m hyper-rustls v0.27.10
+[1m[92m   Compiling[0m cookie_store v0.22.1
+[1m[92m   Compiling[0m reqwest v0.12.28
+[1m[92m   Compiling[0m open v5.4.5
+[1m[92m   Compiling[0m lumi-ai v3.6.1 (/home/runner/work/DarknesA-/DarknesA-/src-tauri)
+[1m[92m   Compiling[0m cookie_store v0.21.1
+[1m[92m   Compiling[0m sync_async v0.1.0
+[1m[92m   Compiling[0m data-url v0.3.2
+[1m[33mwarning[0m[1m: unused import: `tauri::Manager`[0m
+ [1m[94m--> [0msrc/lib.rs:1:5
+  [1m[94m|[0m
+[1m[94m1[0m [1m[94m|[0m use tauri::Manager;
+  [1m[94m|[0m     [1m[33m^^^^^^^^^^^^^^[0m
+  [1m[94m|[0m
+  [1m[94m= [0m[1mnote[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+  [1m[94m--> [0msrc/lib.rs:19:17
+   [1m[94m|[0m
+[1m[94m19[0m [1m[94m|[0m             let mut window_builder = tauri::WebviewWindowBuilder::new(
+   [1m[94m|[0m                 [1m[94m----[0m[1m[33m^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m                 [1m[94m|[0m
+   [1m[94m|[0m                 [1m[94mhelp: remove this `mut`[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m: `lumi-ai` (lib) generated 2 warnings (run `cargo fix --lib -p lumi-ai` to apply 2 suggestions)
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 2m 42s
+        Info symlinking lib "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" in jniLibs dir "/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a"
+        Info "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" requires shared lib "libandroid.so"
+        Info "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" requires shared lib "libdl.so"
+        Info "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" requires shared lib "liblog.so"
+        Info "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" requires shared lib "libm.so"
+        Info "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" requires shared lib "libc.so"
+        Info symlink at "/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a/liblumi_ai_lib.so" points to "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so"
+Downloading https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%..............100%
+w: file:///home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/buildSrc/src/main/java/io/github/iamlooper/lumiai/kotlin/BuildTask.kt:53:17 'exec(Action<in ExecSpec!>): ExecResult' is deprecated. Deprecated in Java
+WARNING: Release signing not configured. keystore.properties not found and ANDROID_KEYSTORE_PASSWORD not set.
+        Info connection; remote_addr=127.0.0.1:56824 conn_id=0
+$ tauri android android-studio-script --release --target "aarch64"
+[1m[32m        Info[0m Using installed NDK: /usr/local/lib/android/sdk/ndk/30.0.16248370
+[1m[92m   Compiling[0m tauri v2.13.0
+[1m[92m   Compiling[0m wry v0.58.2
+[1m[92m   Compiling[0m tauri-plugin-fs v2.5.1
+[1m[92m   Compiling[0m tauri-plugin-opener v2.5.3
+[1m[92m   Compiling[0m tauri-plugin-http v2.5.7
+[1m[92m   Compiling[0m tauri-plugin-android-fs v28.1.0
+[1m[92m   Compiling[0m lumi-ai v3.6.1 (/home/runner/work/DarknesA-/DarknesA-/src-tauri)
+[1m[92m   Compiling[0m tauri-runtime-wry v2.13.0
+[1m[33mwarning[0m[1m: unused import: `tauri::Manager`[0m
+ [1m[94m--> [0msrc/lib.rs:1:5
+  [1m[94m|[0m
+[1m[94m1[0m [1m[94m|[0m use tauri::Manager;
+  [1m[94m|[0m     [1m[33m^^^^^^^^^^^^^^[0m
+  [1m[94m|[0m
+  [1m[94m= [0m[1mnote[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
+  [1m[94m--> [0msrc/lib.rs:19:17
+   [1m[94m|[0m
+[1m[94m19[0m [1m[94m|[0m             let mut window_builder = tauri::WebviewWindowBuilder::new(
+   [1m[94m|[0m                 [1m[94m----[0m[1m[33m^^^^^^^^^^^^^^[0m
+   [1m[94m|[0m                 [1m[94m|[0m
+   [1m[94m|[0m                 [1m[94mhelp: remove this `mut`[0m
+   [1m[94m|[0m
+   [1m[94m= [0m[1mnote[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m: `lumi-ai` (lib) generated 2 warnings (run `cargo fix --lib -p lumi-ai` to apply 2 suggestions)
+[1m[92m    Finished[0m `release` profile [optimized] target(s) in 55.72s
+[1m[32m        Info[0m symlinking lib "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" in jniLibs dir "/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a"
+[1m[32m        Info[0m "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" requires shared lib "libandroid.so"
+[1m[32m        Info[0m "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" requires shared lib "libdl.so"
+[1m[32m        Info[0m "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" requires shared lib "liblog.so"
+[1m[32m        Info[0m "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" requires shared lib "libm.so"
+[1m[32m        Info[0m "/home/runner/work/DarknesA-/DarknesA-/src-tauri/target/aarch64-linux-android/release/liblumi_ai_lib.so" requires shared lib "libc.so"
+/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/src/main/AndroidManifest.xml:107:5-108 Warning:
+	Element uses-permission#android.permission.WRITE_EXTERNAL_STORAGE at AndroidManifest.xml:107:5-108 duplicated with element declared at AndroidManifest.xml:7:5-108
+/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/src/main/AndroidManifest.xml:108:5-107 Warning:
+	Element uses-permission#android.permission.READ_EXTERNAL_STORAGE at AndroidManifest.xml:108:5-107 duplicated with element declared at AndroidManifest.xml:8:5-107
+/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/build/intermediates/merged_manifest/universalRelease/processUniversalReleaseMainManifest/AndroidManifest.xml:34:5-36:38 Warning:
+	Element uses-permission#android.permission.WRITE_EXTERNAL_STORAGE at AndroidManifest.xml:34:5-36:38 duplicated with element declared at AndroidManifest.xml:16:5-18:38
+/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/build/intermediates/merged_manifest/universalRelease/processUniversalReleaseMainManifest/AndroidManifest.xml:37:5-39:38 Warning:
+	Element uses-permission#android.permission.READ_EXTERNAL_STORAGE at AndroidManifest.xml:37:5-39:38 duplicated with element declared at AndroidManifest.xml:19:5-21:38
+/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/build/intermediates/merged_manifest/universalRelease/processUniversalReleaseMainManifest/AndroidManifest.xml:34:5-36:38 Warning:
+	Element uses-permission#android.permission.WRITE_EXTERNAL_STORAGE at AndroidManifest.xml:34:5-36:38 duplicated with element declared at AndroidManifest.xml:16:5-18:38
+/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/build/intermediates/merged_manifest/universalRelease/processUniversalReleaseMainManifest/AndroidManifest.xml:37:5-39:38 Warning:
+	Element uses-permission#android.permission.READ_EXTERNAL_STORAGE at AndroidManifest.xml:37:5-39:38 duplicated with element declared at AndroidManifest.xml:19:5-21:38
+/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/build/intermediates/merged_manifest/universalRelease/processUniversalReleaseMainManifest/AndroidManifest.xml:34:5-36:38 Warning:
+	Element uses-permission#android.permission.WRITE_EXTERNAL_STORAGE at AndroidManifest.xml:34:5-36:38 duplicated with element declared at AndroidManifest.xml:16:5-18:38
+/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/build/intermediates/merged_manifest/universalRelease/processUniversalReleaseMainManifest/AndroidManifest.xml:37:5-39:38 Warning:
+	Element uses-permission#android.permission.READ_EXTERNAL_STORAGE at AndroidManifest.xml:37:5-39:38 duplicated with element declared at AndroidManifest.xml:19:5-21:38
+/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/build/intermediates/merged_manifest/universalRelease/processUniversalReleaseMainManifest/AndroidManifest.xml:34:5-36:38 Warning:
+	Element uses-permission#android.permission.WRITE_EXTERNAL_STORAGE at AndroidManifest.xml:34:5-36:38 duplicated with element declared at AndroidManifest.xml:16:5-18:38
+/home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/build/intermediates/merged_manifest/universalRelease/processUniversalReleaseMainManifest/AndroidManifest.xml:37:5-39:38 Warning:
+	Element uses-permission#android.permission.READ_EXTERNAL_STORAGE at AndroidManifest.xml:37:5-39:38 duplicated with element declared at AndroidManifest.xml:19:5-21:38
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.0/mobile/android/src/main/java/app/tauri/AppPlugin.kt:32:35 'onBackPressed(): Unit' is deprecated. Deprecated in Java
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.0/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:130:5 'onDestroy(): Unit' is deprecated. use onDestroy(activity: AppCompatActivity) instead
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.0/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:135:5 'onRestart(): Unit' is deprecated. use onRestart(activity: AppCompatActivity) instead
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.0/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:140:5 'onPause(): Unit' is deprecated. use onPause(activity: AppCompatActivity) instead
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.0/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:145:5 'onResume(): Unit' is deprecated. use onResume(activity: AppCompatActivity) instead
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.0/mobile/android/src/main/java/app/tauri/plugin/Plugin.kt:150:5 'onStop(): Unit' is deprecated. use onStop(activity: AppCompatActivity) instead
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-2.13.0/mobile/android/src/main/java/app/tauri/plugin/PluginMethodData.kt:11:23 Parameter 'methodDecorator' is never used
+Java compiler version 21 has deprecated support for compiling with source/target version 8.
+Try one of the following options:
+    1. [Recommended] Use Java toolchain with a lower language version
+    2. Set a higher source/target version
+    3. Use a lower version of the JDK running the build (if you're not using Java toolchain)
+For more details on how to configure these settings, see https://developer.android.com/build/jdks.
+To suppress this warning, set android.javaCompile.suppressSourceTargetDeprecationWarning=true in gradle.properties.
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+Supplied consumer proguard configuration does not exist: /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-plugin-fs-2.5.1/android/consumer-rules.pro
+Supplied consumer proguard configuration does not exist: /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-plugin-opener-2.5.3/android/consumer-rules.pro
+w: file:///home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-plugin-android-fs-28.1.0/android/src/main/java/AFThumbnails.kt:70:47 'WEBP' is deprecated. Deprecated in Java
+Supplied consumer proguard configuration does not exist: /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-plugin-android-fs-28.1.0/android/consumer-rules.pro
+w: file:///home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/src/main/java/io/github/iamlooper/lumiai/generated/RustWebView.kt:26:18 'setter for databaseEnabled: Boolean' is deprecated. Deprecated in Java
+w: file:///home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/src/main/java/io/github/iamlooper/lumiai/generated/WryActivity.kt:73:46 'onBackPressed(): Unit' is deprecated. This method has been deprecated in favor of using the
+      {@link OnBackPressedDispatcher} via {@link #getOnBackPressedDispatcher()}.
+      The OnBackPressedDispatcher controls how back button events are dispatched
+      to one or more {@link OnBackPressedCallback} objects.
+Java compiler version 21 has deprecated support for compiling with source/target version 8.
+Try one of the following options:
+    1. [Recommended] Use Java toolchain with a lower language version
+    2. Set a higher source/target version
+    3. Use a lower version of the JDK running the build (if you're not using Java toolchain)
+For more details on how to configure these settings, see https://developer.android.com/build/jdks.
+To suppress this warning, set android.javaCompile.suppressSourceTargetDeprecationWarning=true in gradle.properties.
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+There are no .so files available to package in the APK for x86.
+There are no .so files available to package in the APK for x86_64.
+There are no .so files available to package in the APK for armeabi-v7a.
+
+[Incubating] Problems report is available at: file:///home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+    Finished 1 APK at:
+        /home/runner/work/DarknesA-/DarknesA-/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
+
